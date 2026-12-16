@@ -1,0 +1,46 @@
+(()=>{
+const base=new URL('../',document.currentScript.src), $=s=>document.querySelector(s);
+const names={home:'京华鸢图',workshop:'纸上万象',artisan:'京城鸢匠',culture:'鸢起京华',collection:'鸢忆拾珍'};
+const paths=['M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15M16 6v15','M4 20q5 1 6-4L8 14Q4 14 4 20ZM8 14L19 3q3-1 2 2L10 16M15 21h7','M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1zM12 5v16M6 8l3 1M15 9l3-1','M2 19h20M5 19v-8h14v8M2 11Q9 9 12 4q3 5 10 7zM10 19v-4a2 2 0 014 0v4M12 2v2','M5 3h14v18l-7-5-7 5z'];
+const icon=i=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[i]+'"/></svg>';
+const page=document.body.dataset.page,keys=Object.keys(names);
+const link=(k,id='')=>new URL(k+'/index.html'+(id?'#'+id:''),base).href;
+const cards=[
+['factory','home','琉璃厂','春天逛厂甸，抬头看看摊头的风筝。将街市上的纸鸢带回家之前，它先要经过哪些工序？','frame'],
+['garden','home','大观园','从大观园里的纸鸢活动出发，循着曹雪芹与风筝的故事，认识今天传习这门手艺的人。','kong'],
+['park','home','陶然亭','一只风筝飞上公园的天空，地上的人也成了风景的一部分。循着手里的线，看看北京人怎样过春天。','spring'],
+['frame','workshop','扎骨架','迎风时，左右两翼要受力均衡。沿着沙燕中轴比较两边竹条的弧度，就能读懂骨架怎样撑起双翼。','paste'],
+['paste','workshop','糊纸面','观察翅尖和燕尾的转折处。纸面沿着竹条收边，平面的纸便有了起伏的轮廓。','paint'],
+['paint','workshop','绘燕纹','先找一找燕眼，再看双翅。首页插画把花卉安排在两侧翼面，远看是燕，近看还有花。','stamp'],
+['melon','workshop','瓜蝶连绵','费保龄在这件作品中把瓜果与蝴蝶画到了一起。想看原作，可以打开中国美术馆的馆藏页面。','fei','https://www.namoc.cn/namoc/fengz/201304/3d9452c9b34d4622a8b4ace036dc366a.shtml'],
+['ha','artisan','哈亦琦','从哈亦琦的传承人档案走进“风筝哈”。读一读他的学艺经历，再想想，一门手艺如何在家人之间传下去？','frame','https://www.ihchina.cn/ccr_detail/3232.html'],
+['fei','artisan','费保龄','在费保龄的风筝上，瓜果、草虫都能入画。把人物档案与《瓜蝶连绵》放在一起读，能看到匠人怎样从日常生活里取材。','melon','https://www.ihchina.cn/ccr_detail/3233.html'],
+['kong','artisan','孔令民','从孔令民的学艺经历，可以读到孔家与曹氏风筝的渊源。技艺的传递，也发生在一次次扎架和绘制之中。','garden','https://www.ihchina.cn/ccr_detail/3361/'],
+['spring','culture','清明放鸢','《帝京岁时纪胜》记下了清明祭扫后放鸢的情景。把这段岁时记录与今天的公园放飞对照，看看人们在哪里迎接春天。','park'],
+['fair','culture','厂甸春市','在琉璃厂一带，风筝既是手艺人的作品，也是人们赶集时带回家的春日玩物。','factory'],
+['stamp','culture','方寸纸鸢','1980 年发行的 T.50《风筝》邮票里有雏燕、瘦燕、半瘦燕和比翼燕。看看四枚邮票，哪一只的翅膀最舒展？','paint','https://stampprint.chinapost.com.cn/ypc/report/1909/6067-1.html'],
+['fly','culture','一线放飞','抬头看燕子，低头看线轴。地面的人一收一放，手心就能感到风的变化。你记得第一次放风筝的地方吗？','ha']];
+const find=id=>cards.find(c=>c[0]===id);
+const addr=id=>link(find(id)[1],id);
+const key='jingyuan.cards.v1';let kept=new Set();
+function read(){try{kept=new Set(JSON.parse(localStorage.getItem(key)||'[]').filter(find))}catch{}}
+read();
+document.body.insertAdjacentHTML('afterbegin','<header class="jy"><a class="brand" href="'+new URL('index.html',base)+'"><svg viewBox="0 0 52 48" aria-hidden="true"><path fill="currentColor" stroke="none" d="M26 7C19 6 12 17 1 4Q3 22 22 22L10 43 26 31 42 43 30 22Q49 22 51 4C40 17 33 6 26 7Z"/><path stroke="#fff5da" d="M6 11q20 18 40 0M17 35l9-14 9 14"/><circle cx="26" cy="12" r="3" fill="#fff5da"/></svg>北京纸鸢</a><nav>'+keys.slice(0,4).map(k=>'<a '+(page===k?'aria-current="page"':'')+' href="'+link(k)+'">'+names[k]+'</a>').join('')+'</nav><a class="book" href="'+link('collection')+'">'+icon(4)+'鸢忆拾珍 <span id="total"></span></a></header>');
+const count=()=>$('#total').textContent=kept.size+' / 14';count();
+window.Jingyuan={link,collect(id){if(!find(id))return false;read();kept.add(id);count();try{localStorage.setItem(key,JSON.stringify([...kept]));return true}catch{return false}}};
+const main=$('[data-demo]');if(!main)return;
+function render(){
+let current=find(location.hash.slice(1)), group=cards.filter(c=>c[1]===page);
+if(page==='collection'){
+main.innerHTML='<section class="sheet"><small>北京纸鸢 · 记忆卡册</small><h1>鸢忆拾珍</h1><p>已收集 '+kept.size+' / 14 张。点击卡名回到对应专题，翻阅并收藏记忆。进度保存在当前浏览器。</p><div class="grid">'+cards.map(([id,k,n])=>'<a class="'+(kept.has(id)?'owned':'')+'" href="'+addr(id)+'">'+icon(keys.indexOf(k))+'<b>'+n+'</b><small>'+names[k]+' · '+(kept.has(id)?'已收藏':'去探索')+'</small></a>').join('')+'</div></section>';return}
+if(page==='home'&&!current&&location.hash!=='#map'){
+main.innerHTML='<section class="sky"><div class="copy"><small>非遗数字记忆交互展</small><h1>京华鸢图</h1><p>循一线春风，寻北京城里的纸鸢故事。</p><a class="action" href="#map">'+icon(0)+'探索京城</a></div></section><section class="doors">'+['纸鸢工坊与图鉴','匠人故事与传承','民俗与城市记忆'].map((t,i)=>'<a href="'+link(keys[i+1])+'">'+icon(i+1)+'<span><b>'+names[keys[i+1]]+'</b><small>'+t+'</small></span></a>').join('')+'</section>';return}
+if(!current||current[1]!==page)current=group[0];
+const [id,k,title,body,next,src]=current;
+main.innerHTML='<section class="sheet"><small>'+['京城地点导览 · 示意图','工坊与作品','传承人档案','岁时与风物'][keys.indexOf(page)]+'</small><h1>'+names[page]+'</h1><div class="layout"><div class="list '+(page==='home'?'map':'')+'">'+group.map(([cid,,n])=>'<a href="#'+cid+'" '+(id===cid?'aria-current="true"':'')+'>'+n+'</a>').join('')+'</div><article><small>记忆卡片 · '+names[k]+'</small><h2>'+title+'</h2><p>'+body+'</p>'+(src?'<p><a target="_blank" rel="noopener" href="'+src+'">查阅原始资料</a></p>':'')+'<button class="action" id="save" aria-live="polite">'+(kept.has(id)?'已收入卡册':'收藏记忆卡')+'</button><hr><a href="'+addr(next)+'">关联阅读 · '+find(next)[2]+'</a></article></div></section>';
+$('#save').onclick=e=>e.currentTarget.textContent=window.Jingyuan.collect(id)?'已收入卡册':'浏览器未允许保存';
+}
+render();window.addEventListener('hashchange',render);
+window.addEventListener('pageshow',()=>{read();count();render()});
+window.addEventListener('storage',()=>{read();count();render()});
+})();
