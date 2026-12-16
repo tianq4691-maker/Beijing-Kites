@@ -61,3 +61,56 @@ nav{order:3;width:100%;justify-content:space-between;gap:0}
 .layout{display:block}.list:not(.map){display:flex;flex-wrap:wrap}.list a{font-size:16px;padding:8px}.map{height:240px}
 article{margin-top:25px}.grid{grid-template-columns:1fr 1fr;gap:8px}.grid b{font-size:17px}.grid small{font-size:12px}
 }
+
+/* 春城展览封面 */
+:root{--song:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;--ink:#162f32;--red:#a42e1c}
+.cover{position:relative;background:#112c30}
+.cover .jy{position:absolute;inset:0 0 auto;z-index:3;background:linear-gradient(#fff9eade,#fff9ea00);height:106px;align-items:flex-start;padding-top:28px;border:0}
+.cover .book{margin-top:10px}
+.cover .sky{height:100svh;min-height:660px;position:relative;isolation:isolate;background:#f5ecd8;padding:0 0 10vh 10%;overflow:hidden}
+.sky:before,.sky:after{content:'';position:absolute;inset:0;z-index:-1}
+.sky:before{background:url(beijing.webp) center center/cover;animation:breathe 22s ease-in-out infinite alternate}
+.sky:after{background:linear-gradient(0deg,#071e24f7,rgba(8,31,36,.68) 12%,transparent 32%),radial-gradient(ellipse 35% 43% at 24% 44%,#fcf2da88,transparent)}
+@keyframes breathe{to{transform:scale(1.035)}}
+.cover h1{display:flex;align-items:center;font-size:clamp(58px,6.65vw,135px);letter-spacing:.055em;line-height:1.4;margin:.14em 0 .02em;font-weight:900}
+.cover i{background:#ab3324;color:#fff6d8;font:600 .19em/1.35 var(--song);writing-mode:vertical-rl;letter-spacing:.14em;padding:.32em .1em;border:3px double #fff1d6;border-radius:5px;transform:rotate(4deg);margin-left:.35em}
+.copy small{font:600 15px var(--song);letter-spacing:.26em}
+.copy p{letter-spacing:.32em;font-size:clamp(18px,1.55vw,28px);margin-bottom:1.7em}
+.action{outline:1px solid #eed5a8aa;outline-offset:-5px;border-radius:2px;padding:17px 32px;box-shadow:0 5px 18px #6b2b191a}
+.cover .doors{position:absolute;top:max(calc(100svh - 142px),518px);width:88%;left:6%;color:#fff6df;padding:0;background:none;border-top:1px solid #fff3ce66}
+.cover .doors a+a{border-color:#f9e1b549}
+.doors small,.doors svg{color:#f1d9ac}
+.doors small{letter-spacing:.16em}.doors b{font-size:25px;letter-spacing:.2em}
+.doors a{transition:.35s}.doors a:hover{transform:translateY(-5px);color:#ffd797}
+.cover footer{color:#b9caca}
+.sound{position:absolute;right:5%;bottom:170px;width:46px;height:46px;cursor:pointer;border:1px solid #fff9df99;background:#18333299;color:#fff5d9;border-radius:50%;display:grid;place-items:center}
+.sound[aria-pressed=true]{background:var(--red)}
+body:not(.cover){background:linear-gradient(110deg,#fbf6e9 30%,#eff3ec)}
+.sheet{position:relative;min-height:calc(100svh - 140px)}
+.sheet:before{content:'';position:absolute;right:6%;top:1%;width:29%;height:180px;background:url(spring.webp) 94% 2%/190% auto no-repeat;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse,#0009,transparent 72%);pointer-events:none}
+.sheet h1{border-bottom:1px solid #ac875f66;padding-bottom:25px}
+article{padding:30px;background:#fffaf0;box-shadow:0 18px 55px #4535200d;border:1px solid #cfa86b66;outline:1px solid #cfa86b44;outline-offset:-7px}
+.grid a{background:#fffcf4;transition:.25s;border-top:3px solid #b4996f}
+.grid .owned{background:#244c4b;color:white}.owned small,.owned svg{color:#ffdb9d}
+.grid a:hover{transform:translateY(-4px);box-shadow:0 12px 22px #162f3212}
+@media(max-aspect-ratio: 4/3){.sky:before{background-position:61% center}.sky:after{background:linear-gradient(0deg,#061e26 0%,transparent 34%),linear-gradient(90deg,#fcf2dcb5,transparent 65%)}}
+@media(max-width:850px){
+.cover .jy{height:auto;align-items:center;padding:12px 5% 0;background:#f8efdded}
+.cover .book{margin:0}
+.cover .sky{padding:130px 0 0 7%;align-items:flex-start;min-height:740px}
+.sky:before{background-size:auto 68%;background-position:86% bottom;background-repeat:no-repeat}
+.sky:after{background:linear-gradient(#f5ecd8 32%,transparent 45%,transparent 74%,#071f26f5 94%)}
+.cover h1{font-size:clamp(42px,12vw,60px)}.copy small{font-size:13px}
+.copy p{font-size:16px;margin:0 0 12px}.action{padding:13px 20px}
+.cover .doors{top:max(calc(100svh - 118px),622px);width:96%;left:2%;min-height:112px}
+.doors b{font-size:17px;letter-spacing:.1em}.doors small{letter-spacing:0}
+.sound{bottom:130px;width:40px;height:40px}
+.sheet:before{height:100px}
+}
+@media(prefers-reduced-motion:reduce){.sky:before{animation:none}}
+@media(min-width:851px){
+.cover .sky{padding-left:8%;padding-bottom:4vh}
+.cover h1{font-size:5.55vw}
+.sky:before{background-position:25% center}
+}
+@media(max-width:850px){.sky:before{background-position:78% bottom}}

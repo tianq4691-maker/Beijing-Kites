@@ -30,11 +30,13 @@ const count=()=>$('#total').textContent=kept.size+' / 14';count();
 window.Jingyuan={link,collect(id){if(!find(id))return false;read();kept.add(id);count();try{localStorage.setItem(key,JSON.stringify([...kept]));return true}catch{return false}}};
 const main=$('[data-demo]');if(!main)return;
 function render(){
+const onCover=page==='home'&&!find(location.hash.slice(1))&&location.hash!=='#map';
+document.body.classList.toggle('cover',onCover);
 let current=find(location.hash.slice(1)), group=cards.filter(c=>c[1]===page);
 if(page==='collection'){
 main.innerHTML='<section class="sheet"><small>北京纸鸢 · 记忆卡册</small><h1>鸢忆拾珍</h1><p>已收集 '+kept.size+' / 14 张。点击卡名回到对应专题，翻阅并收藏记忆。进度保存在当前浏览器。</p><div class="grid">'+cards.map(([id,k,n])=>'<a class="'+(kept.has(id)?'owned':'')+'" href="'+addr(id)+'">'+icon(keys.indexOf(k))+'<b>'+n+'</b><small>'+names[k]+' · '+(kept.has(id)?'已收藏':'去探索')+'</small></a>').join('')+'</div></section>';return}
 if(page==='home'&&!current&&location.hash!=='#map'){
-main.innerHTML='<section class="sky"><div class="copy"><small>非遗数字记忆交互展</small><h1>京华鸢图</h1><p>循一线春风，寻北京城里的纸鸢故事。</p><a class="action" href="#map">'+icon(0)+'探索京城</a></div></section><section class="doors">'+['纸鸢工坊与图鉴','匠人故事与传承','民俗与城市记忆'].map((t,i)=>'<a href="'+link(keys[i+1])+'">'+icon(i+1)+'<span><b>'+names[keys[i+1]]+'</b><small>'+t+'</small></span></a>').join('')+'</section>';return}
+main.innerHTML='<section class="sky"><div class="copy"><small>北京风筝非遗数字记忆展</small><h1>京华鸢图<i>燕京</i></h1><p>一线牵起，满城春色。</p><a class="action" href="#map">'+icon(0)+'入城寻鸢</a></div><button class="sound" aria-label="播放风铃" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg></button></section><section class="doors">'+['纸鸢工坊与图鉴','匠人故事与传承','民俗与城市记忆'].map((t,i)=>'<a href="'+link(keys[i+1])+'">'+icon(i+1)+'<span><b>'+names[keys[i+1]]+'</b><small>'+t+'</small></span></a>').join('')+'</section>';return}
 if(!current||current[1]!==page)current=group[0];
 const [id,k,title,body,next,src]=current;
 main.innerHTML='<section class="sheet"><small>'+['京城地点导览 · 示意图','工坊与作品','传承人档案','岁时与风物'][keys.indexOf(page)]+'</small><h1>'+names[page]+'</h1><div class="layout"><div class="list '+(page==='home'?'map':'')+'">'+group.map(([cid,,n])=>'<a href="#'+cid+'" '+(id===cid?'aria-current="true"':'')+'>'+n+'</a>').join('')+'</div><article><small>记忆卡片 · '+names[k]+'</small><h2>'+title+'</h2><p>'+body+'</p>'+(src?'<p><a target="_blank" rel="noopener" href="'+src+'">查阅原始资料</a></p>':'')+'<button class="action" id="save" aria-live="polite">'+(kept.has(id)?'已收入卡册':'收藏记忆卡')+'</button><hr><a href="'+addr(next)+'">关联阅读 · '+find(next)[2]+'</a></article></div></section>';
@@ -43,4 +45,20 @@ $('#save').onclick=e=>e.currentTarget.textContent=window.Jingyuan.collect(id)?'�
 render();window.addEventListener('hashchange',render);
 window.addEventListener('pageshow',()=>{read();count();render()});
 window.addEventListener('storage',()=>{read();count();render()});
+})();
+(()=>{
+let ctx,clock;
+function stop(){clearInterval(clock);if(ctx)ctx.close();ctx=null}
+function ring(){
+ const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+ o.frequency.value=[392,440,523.25,587.33,659.25,784][Math.floor(Math.random()*6)];
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+4);
+ o.connect(g).connect(ctx.destination);o.start();o.stop(t+4)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.sound');if(!b)return;
+ if(ctx)stop();else{ctx=new AudioContext();ring();clock=setInterval(ring,2150)}
+ b.setAttribute('aria-pressed',String(!!ctx));b.setAttribute('aria-label',ctx?'关闭风铃':'播放风铃')
+});
+for(const ev of ['hashchange','pagehide','storage'])window.addEventListener(ev,stop)
 })();
