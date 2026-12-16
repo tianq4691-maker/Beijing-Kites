@@ -3,7 +3,7 @@ const base=new URL('../',document.currentScript.src), $=s=>document.querySelecto
 const names={home:'京华鸢图',workshop:'纸上万象',artisan:'京城鸢匠',culture:'鸢起京华',collection:'鸢忆拾珍'};
 const paths=['M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2zM8 3v15M16 6v15','M4 20q5 1 6-4L8 14Q4 14 4 20ZM8 14L19 3q3-1 2 2L10 16M15 21h7','M3 4q5-2 9 1 4-3 9-1v16q-5-2-9 1-4-3-9-1zM12 5v16M6 8l3 1M15 9l3-1','M2 19h20M5 19v-8h14v8M2 11Q9 9 12 4q3 5 10 7zM10 19v-4a2 2 0 014 0v4M12 2v2','M5 3h14v18l-7-5-7 5z'];
 const icon=i=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[i]+'"/></svg>';
-const page=document.body.dataset.page,keys=Object.keys(names);
+let page=document.body.dataset.page,keys=Object.keys(names);
 const link=(k,id='')=>new URL(k+'/index.html'+(id?'#'+id:''),base).href;
 const cards=[
 ['factory','home','琉璃厂','春天逛厂甸，抬头看看摊头的风筝。将街市上的纸鸢带回家之前，它先要经过哪些工序？','frame'],
@@ -36,29 +36,73 @@ let current=find(location.hash.slice(1)), group=cards.filter(c=>c[1]===page);
 if(page==='collection'){
 main.innerHTML='<section class="sheet"><small>北京纸鸢 · 记忆卡册</small><h1>鸢忆拾珍</h1><p>已收集 '+kept.size+' / 14 张。点击卡名回到对应专题，翻阅并收藏记忆。进度保存在当前浏览器。</p><div class="grid">'+cards.map(([id,k,n])=>'<a class="'+(kept.has(id)?'owned':'')+'" href="'+addr(id)+'">'+icon(keys.indexOf(k))+'<b>'+n+'</b><small>'+names[k]+' · '+(kept.has(id)?'已收藏':'去探索')+'</small></a>').join('')+'</div></section>';return}
 if(page==='home'&&!current&&location.hash!=='#map'){
-main.innerHTML='<section class="sky"><div class="copy"><small>北京风筝非遗数字记忆展</small><h1>京华鸢图<i>燕京</i></h1><p>一线牵起，满城春色。</p><a class="action" href="#map">'+icon(0)+'入城寻鸢</a></div><button class="sound" aria-label="播放风铃" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg></button></section><section class="doors">'+['纸鸢工坊与图鉴','匠人故事与传承','民俗与城市记忆'].map((t,i)=>'<a href="'+link(keys[i+1])+'">'+icon(i+1)+'<span><b>'+names[keys[i+1]]+'</b><small>'+t+'</small></span></a>').join('')+'</section>';return}
+main.innerHTML='<section class="sky"><div class="copy"><small>北京风筝非遗数字记忆展</small><h1>京华鸢图<i>燕京</i></h1><p>一线牵起，满城春色。</p><a class="action" href="#map">'+icon(0)+'入城寻鸢</a></div></section><section class="doors">'+['纸鸢工坊与图鉴','匠人故事与传承','民俗与城市记忆'].map((t,i)=>'<a href="'+link(keys[i+1])+'">'+icon(i+1)+'<span><b>'+names[keys[i+1]]+'</b><small>'+t+'</small></span></a>').join('')+'</section>';return}
 if(!current||current[1]!==page)current=group[0];
 const [id,k,title,body,next,src]=current;
 main.innerHTML='<section class="sheet"><small>'+['京城地点导览 · 示意图','工坊与作品','传承人档案','岁时与风物'][keys.indexOf(page)]+'</small><h1>'+names[page]+'</h1><div class="layout"><div class="list '+(page==='home'?'map':'')+'">'+group.map(([cid,,n])=>'<a href="#'+cid+'" '+(id===cid?'aria-current="true"':'')+'>'+n+'</a>').join('')+'</div><article><small>记忆卡片 · '+names[k]+'</small><h2>'+title+'</h2><p>'+body+'</p>'+(src?'<p><a target="_blank" rel="noopener" href="'+src+'">查阅原始资料</a></p>':'')+'<button class="action" id="save" aria-live="polite">'+(kept.has(id)?'已收入卡册':'收藏记忆卡')+'</button><hr><a href="'+addr(next)+'">关联阅读 · '+find(next)[2]+'</a></article></div></section>';
 $('#save').onclick=e=>e.currentTarget.textContent=window.Jingyuan.collect(id)?'已收入卡册':'浏览器未允许保存';
 }
-render();window.addEventListener('hashchange',render);
-window.addEventListener('pageshow',()=>{read();count();render()});
-window.addEventListener('storage',()=>{read();count();render()});
-})();
-(()=>{
-let ctx,clock;
-function stop(){clearInterval(clock);if(ctx)ctx.close();ctx=null}
-function ring(){
- const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
- o.frequency.value=[392,440,523.25,587.33,659.25,784][Math.floor(Math.random()*6)];
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+4);
- o.connect(g).connect(ctx.destination);o.start();o.stop(t+4)
+// Only intercept the current shared demo pages. Remove a route when its independent module lands.
+const routes=new Map(keys.map(k=>[new URL(link(k)).pathname,k]));
+routes.set(new URL('index.html',base).pathname,'home');routes.set(base.pathname,'home');
+let last='';
+function route(){
+ if(last===location.href)return;
+ last=location.href;
+ page=routes.get(location.pathname)||page;
+ document.body.dataset.page=page;
+ document.title=names[page]+' · 北京纸鸢数字记忆展';
+ document.querySelectorAll('.jy nav a,.jy .book').forEach(a=>{
+ if(routes.get(a.pathname)===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ });
+ render()
 }
 document.addEventListener('click',e=>{
- const b=e.target.closest('.sound');if(!b)return;
- if(ctx)stop();else{ctx=new AudioContext();ring();clock=setInterval(ring,2150)}
- b.setAttribute('aria-pressed',String(!!ctx));b.setAttribute('aria-label',ctx?'关闭风铃':'播放风铃')
+ const a=e.target.closest('a[href]');
+ if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||a.target||a.hasAttribute('download')||a.origin!==base.origin||!routes.has(a.pathname)||base.protocol==='file:')return;
+ e.preventDefault();
+ if(a.href!==location.href){const same=a.pathname===location.pathname;history.pushState(null,'',a.href);route();if(!same||!a.hash||a.hash==='#map')window.scrollTo(0,0)}
 });
-for(const ev of ['hashchange','pagehide','storage'])window.addEventListener(ev,stop)
+route();
+for(const ev of ['popstate','hashchange'])window.addEventListener(ev,route);
+window.addEventListener('pageshow',e=>{if(e.persisted){read();count();last='';route()}});
+window.addEventListener('storage',e=>{if(e.key===key){read();count();render()}});
+})();
+(()=>{
+const Audio=window.AudioContext||window.webkitAudioContext;
+if(!Audio)return;
+const button=document.createElement('button');
+button.className='ambient';
+button.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/></svg>';
+document.body.append(button);
+let ctx,clock,muted=false,n=0;
+try{muted=localStorage.getItem('jingyuan.muted')==='yes'}catch{}
+function ring(){
+ const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+ o.frequency.value=[523.25,659.25,784,587.33,440,523.25,392,440][n++%8];
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.048,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+4);
+ o.connect(g).connect(ctx.destination);o.start();o.stop(t+4)
+}
+function sync(){
+ const playing=!muted&&!document.hidden&&ctx?.state==='running';
+ button.setAttribute('aria-pressed',String(!!playing));
+ button.title=playing?'关闭风铃':'播放风铃';button.setAttribute('aria-label',button.title);
+ if(playing&&!clock){ring();clock=setInterval(ring,2150)}
+ if(!playing){clearInterval(clock);clock=null}
+}
+function start(e){
+ if(e&&button.contains(e.target))return;
+ if(muted||document.hidden)return sync();
+ try{if(!ctx){ctx=new Audio();ctx.onstatechange=sync}
+ if(ctx.state!=='running')ctx.resume().then(sync).catch(sync)}catch{}
+ sync()
+}
+button.onclick=()=>{
+ muted=ctx?.state==='running'&&!muted;
+ try{localStorage.setItem('jingyuan.muted',muted?'yes':'no')}catch{}
+ if(muted){ctx.close();ctx=null;sync()}else start()
+};
+for(const ev of ['pointerdown','touchend','keydown','click'])document.addEventListener(ev,start,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){ctx?.suspend();sync()}else start()});
+start()
 })();

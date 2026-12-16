@@ -114,3 +114,9 @@ article{padding:30px;background:#fffaf0;box-shadow:0 18px 55px #4535200d;border:
 .sky:before{background-position:25% center}
 }
 @media(max-width:850px){.sky:before{background-position:78% bottom}}
+.ambient{position:fixed;right:2%;bottom:18px;border:1px solid #fff7;display:grid;place-items:center;width:44px;height:44px;background:#19393def;color:#fff5d9;border-radius:50%;cursor:pointer;z-index:5}
+.cover .ambient{position:absolute;right:5%;bottom:170px}
+.ambient[aria-pressed=false]:after{content:'';position:absolute;width:26px;height:1px;background:currentColor;transform:rotate(-45deg)}
+@media(max-width:850px){.cover .ambient{bottom:130px}.sheet{padding-bottom:85px}}
+.sky:before{background-image:url(city.webp)}
+.sheet:before,.map{background-image:url(detail.webp)}
