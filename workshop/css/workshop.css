@@ -99,15 +99,15 @@
 .workshop-search-icon::after { content: ""; position: absolute; width: 6px; height: 1.5px; background: var(--workshop-muted); top: 10px; left: 9px; transform: rotate(45deg); }
 .workshop-results { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; color: var(--workshop-muted); font-size: 13px; }
 .workshop-results button, .workshop-empty button { background: none; border: 0; color: var(--workshop-red); padding: 4px; text-decoration: underline; }
-.workshop-grid { column-count: 4; column-gap: 16px; }
-.workshop-grid:has(.workshop-empty) { column-count: 1; }
+.workshop-grid { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:16px; }
+.workshop-grid:has(.workshop-empty) { grid-template-columns:1fr; }
 .workshop .workshop-card {
   display: block; break-inside: avoid; margin: 0 0 16px; overflow: hidden; border: 1px solid #e0d5c2;
   border-radius: 3px; background: #fffdf7; transition: border-color .2s, box-shadow .2s;
 }
 .workshop .workshop-card:hover { border-color: #b29162; box-shadow: 0 5px 14px #39231615; }
 .workshop-card-image { display: grid; place-items: center; background: radial-gradient(ellipse at 50% 36%, #fffbef, #eee4d3); border-bottom: 1px solid #e3d8c6; padding: 12px; }
-.workshop-card-image img { display: block; width: 100%; height: auto; max-height: 300px; object-fit: contain; }
+.workshop-card-image img { display: block; width: 100%; height: clamp(135px,22vw,270px); object-fit: contain; }
 .workshop-card-info { padding: 13px 14px 14px; }
 .workshop-card-info span, .workshop-card-info strong { display: block; }
 .workshop-card-info .workshop-kind { color: var(--workshop-red); font-size: 11px; letter-spacing: .035em; }
@@ -242,7 +242,7 @@
   .workshop-motif-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .workshop-width { width: calc(100% - 56px); }
   .workshop-masthead { padding-inline: 28px; }
-  .workshop-grid { column-count: 3; }
+  .workshop-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 @media (max-width: 730px) {
   .workshop-masthead { grid-template-columns: 1fr 1fr; gap: 0; padding: 9px 16px 0; min-height: auto; }
@@ -279,7 +279,7 @@
   .workshop-filters { grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
   .workshop-search { grid-column: 1/-1; }
   .workshop-image-filter { grid-column: 1/-1; }
-  .workshop-grid { column-count: 2; column-gap: 9px; }
+  .workshop-grid { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap: 9px; }
   .workshop .workshop-card { margin-bottom: 9px; }
   .workshop-card-image { padding: 6px; }
   .workshop-card-info { padding: 8px 8px 9px; }

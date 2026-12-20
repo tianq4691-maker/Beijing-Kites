@@ -138,14 +138,15 @@ function artisanHash(name) {
   return "#artisan/" + encodeURIComponent(known || name);
 }
 
-function card(work, field) {
+function thumb(work){return 'lite/'+encodeURIComponent(work.id)+'.webp'}
+function card(work, field, index) {
   const labels = values(work, field).slice(0, 2).join("、");
   const heading = [work.kind, labels].filter(Boolean).join(" · ");
   const credit = [work.creator, dateLabel(work.date)].filter(Boolean).join(" · ");
   const width = Number(work.preview_width);
   const height = Number(work.preview_height);
-  const picture = work.preview ? '<div class="workshop-card-image"><img data-art="' + escapeHtml(work.preview) +
-    '" alt="" loading="lazy" decoding="async"' +
+  const picture = work.preview ? '<div class="workshop-card-image"><img src="' + escapeHtml(thumb(work)) +
+    '" alt="' + escapeHtml(work.title) + '" decoding="async" ' + (index<4?'loading="eager" fetchpriority="high"':'loading="lazy"') +
     (width > 0 && height > 0 ? ' width="' + width + '" height="' + height + '"' : '') + '></div>' : "";
   return '<a class="workshop-card" href="' + workHash(work) + '">' + picture +
     '<div class="workshop-card-info"><span class="workshop-kind">' + escapeHtml(heading) +
@@ -180,7 +181,7 @@ function draw() {
   const filtered = Boolean(words.length || tag.value || kind.value || images.value);
   reset.hidden = !filtered;
   count.textContent = "显示 " + visible.length + " 件";
-  if (visible.length) entries.innerHTML = visible.map(work => card(work, field)).join("");
+  if (visible.length) entries.innerHTML = visible.map((work,i) => card(work, field,i)).join("");
   else if (filtered) entries.innerHTML = empty("未找到符合条件的展品", "试试缩短关键词或调整分类。");
   else if (mode === "structure" && works.length) entries.innerHTML = empty("暂无已确认结构的展品", "有明确结构著录的作品发布后将在这里显示。");
   else entries.innerHTML = empty("暂无已发布展品", "作品发布后将在这里显示。");
@@ -259,7 +260,7 @@ function drawMotifs(selected) {
     (examples.length>1 ? '<a href="' + compareHash(examples[0][0],examples[1][0]) + '">并排对读 ↗</a>' : '') +
     '</div><div class="workshop-motif-grid">' + examples.map(([work,reading]) =>
       '<article class="workshop-motif-case"><a class="workshop-motif-link" href="' + workHash(work) + '">' +
-      (work.preview ? '<span class="workshop-motif-image"><img data-art="' + escapeHtml(work.preview) +
+      (work.preview ? '<span class="workshop-motif-image"><img src="' + escapeHtml(thumb(work)) +
         '" loading="lazy" alt=""></span>' : "") + '<strong>' + escapeHtml(work.title) + '</strong></a>' +
       '<div class="workshop-motif-text"><h4>' + escapeHtml(reading.label) + '</h4>' +
       (reading.meaning ? '<p class="workshop-motif-meaning">' + escapeHtml(reading.meaning) + '</p>' : '') +
@@ -287,7 +288,7 @@ function drawComparison(left, right) {
       return '<option value="' + escapeHtml(item.id) + '"' + (item === work ? " selected" : "") + ">" +
         escapeHtml(caption) + "</option>";
     }).join("");
-    const visual = work.image ? '<figure><div class="workshop-compare-image"><img data-art="' +
+    const visual = work.image ? '<figure><div class="workshop-compare-image"><img src="' + escapeHtml(thumb(work)) + '" data-art="' +
       escapeHtml(work.image) + '" alt="' + escapeHtml(work.image_alt) + '"></div>' +
       '<figcaption><button type="button" data-compare-zoom aria-pressed="false">放大观察</button></figcaption></figure>' : "";
     return '<article class="workshop-compare-work"><label class="workshop-compare-picker">' + label +
@@ -330,11 +331,12 @@ function updateImage(point) {
   const existingPoints = holder.querySelectorAll("[data-point]");
   const open=detail.querySelector(".workshop-image-open");
   if(image.dataset.key!==selected.url){
-    image.removeAttribute("src");open.removeAttribute("href");
-    image.dataset.key=selected.url;
+    if(selected.primary){image.src=thumb(view.work);open.href=image.src}
+    else{image.removeAttribute("src");open.removeAttribute("href");}
+    open.textContent="打开完整图像 ↗";image.dataset.key=selected.url;
     artURL(selected.url).then(url=>{
       if(image.dataset.key===selected.url){image.src=url;open.href=url;}
-    }).catch(()=>{if(image.dataset.key===selected.url){image.alt="图片加载失败，请重新打开作品";delete image.dataset.key;}});
+    }).catch(()=>{if(image.dataset.key===selected.url){if(!selected.primary)image.alt="图片加载失败，请重新打开作品";else open.textContent="查看预览图 ↗";delete image.dataset.key;}});
   }
   image.alt = selected.primary ? view.work.image_alt : selected.label + " · " + view.work.title;
   holder.classList.toggle("zoomed", view.zoom !== 1);
@@ -586,6 +588,12 @@ function load() {
     });
 }
 
+document.addEventListener('error',e=>{
+ const img=e.target;
+ if(img.tagName!=='IMG'||!img.getAttribute('src')?.startsWith('lite/')||img.dataset.retried)return;
+ img.dataset.retried='1';
+ img.src=img.getAttribute('src')+'?retry=1';
+},true);
 query.addEventListener("input", draw);
 tag.addEventListener("change", draw);
 kind.addEventListener("change", draw);
