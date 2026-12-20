@@ -1,10 +1,23 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>北京纸鸢 · 北京纸鸢数字记忆展</title>
-<link rel="preload" as="image" href="shared/city.webp">
-<link rel="stylesheet" href="shared/site.css?v=4">
-<script defer src="shared/site.js?v=5"></script></head>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>京华鸢图 · 北京纸鸢</title>
+<link rel="stylesheet" href="shared/nav.css?v=11"><link rel="stylesheet" href="home/css/home.css">
+<script defer src="shared/site.js?v=11"></script><script defer src="home/data/places.js"></script><script defer src="home/js/routes.js"></script><script defer src="home/js/home.js"></script></head>
 <body data-page="home">
-<main data-demo><noscript>请开启 JavaScript 浏览互动展。</noscript></main>
-</body></html>
+<main class="home-root" id="home-root">
+<section class="home-cover" id="home-cover">
+<img class="home-art" src="home/assets/images/cover.webp" alt="春柳与京城屋脊上空的牡丹沙燕，AI 场景插画">
+<div class="home-copy"><div>北 京 记 忆　·　纸 鸢</div><h1>京华鸢图<small>燕京</small></h1>
+<p>循一线春风，走进五个时期的北京城。</p>
+<a class="home-enter" href="#map">入城寻鸢　→</a> <a href="#flat">平面导览</a></div></section>
+<section id="home-stage" hidden><div class="home-toolbar">
+<a href="#cover">‹ 京华鸢图</a><button onclick="HomeKites.task()">寻鸢任务</button><a href="#flat">平面导览</a><button onclick="HomeKites.info()">图说与出处</button><a href="#garden">大观园</a>
+</div><section id="home-map"><canvas id="home-view"></canvas><canvas id="home-life"></canvas>
+<div id="home-pad" role="group" aria-label="控制游人行走"><button data-dir="up" aria-label="向上走">▲</button><button data-dir="left" aria-label="向左走">◀</button><button id="home-me" onclick="HomeKites.findMe()" title="回到游人身边">找我</button><button data-dir="right" aria-label="向右走">▶</button><button data-dir="down" aria-label="向下走">▼</button></div>
+<div id="home-walkbar"><button id="home-book" onclick="HomeKites.booklet()">游踪簿</button><button id="home-sound" onclick="HomeKites.switchSound()">开声音</button><button id="home-pause" onclick="HomeKites.still()">停街景</button></div>
+<button id="home-arrival" hidden onclick="HomeKites.enterPlace()"></button><button id="home-journey" onclick="HomeKites.cancelWalk()"></button><div id="home-goTips">按住方向键行走 · 点空地前往 · 点建筑探访</div><div id="home-title"><small id="home-city">北 平 内 外 城　·　风 物 舆 图</small><h1>纸鸢寻踪 <i class="home-seal" id="home-seal">民国</i></h1></div>
+<div id="home-north">北<svg width="48" height="57" style="display:block" viewBox="0 0 50 60"><circle cx="25" cy="30" r="18" fill="none" stroke="#95764a"/><path d="M25 3L35 46 25 38 15 46Z" fill="#543d29"/><path d="M25 7V37L33 43Z" fill="#f5deb0"/></svg></div>
+<div id="home-tools"><button id="home-mode" onclick="HomeKites.toggleMap()">只看落点</button><button onclick="HomeKites.list(3)" aria-label="地点目录" title="地点目录">☷</button><button onclick="HomeKites.zoom(1.28)" aria-label="放大">+</button><button onclick="HomeKites.zoom(.78)" aria-label="缩小">−</button><button onclick="HomeKites.home()">复位</button></div>
+<div id="home-help">● 旧址或地景　○ 街段推定<br>引线指向落点 · 非等比例</div><div id="home-rail" role="slider" tabindex="0" aria-label="历史时期" aria-valuemin="0" aria-valuemax="4" title="点击或拖动切换时期，可用左右方向键"><span>元</span><span>明</span><span>清</span><span class="home-active">民国</span><span>当代</span></div></section>
+<dialog id="home-dlg"><button id="home-close" onclick="HomeKites.dlg.close()" aria-label="关闭">×</button><div id="home-body"></div></dialog>
+</section>
+<section id="home-flat" hidden></section>
+</main></body></html>

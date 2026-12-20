@@ -27,6 +27,7 @@ function read(){try{kept=new Set(JSON.parse(localStorage.getItem(key)||'[]').fil
 read();
 document.body.insertAdjacentHTML('afterbegin','<header class="jy"><a class="brand" href="'+new URL('index.html',base)+'"><svg viewBox="0 0 52 48" aria-hidden="true"><path fill="currentColor" stroke="none" d="M26 7C19 6 12 17 1 4Q3 22 22 22L10 43 26 31 42 43 30 22Q49 22 51 4C40 17 33 6 26 7Z"/><path stroke="#fff5da" d="M6 11q20 18 40 0M17 35l9-14 9 14"/><circle cx="26" cy="12" r="3" fill="#fff5da"/></svg>北京纸鸢</a><nav>'+keys.slice(0,4).map(k=>'<a '+(page===k?'aria-current="page"':'')+' href="'+link(k)+'">'+names[k]+'</a>').join('')+'</nav><a class="book" href="'+link('collection')+'">'+icon(4)+'鸢忆拾珍 <span id="total"></span></a></header>');
 const count=()=>$('#total').textContent=kept.size+' / 14';count();
+window.addEventListener('pageshow',()=>{read();count()});
 window.Jingyuan={link,collect(id){if(!find(id))return false;read();kept.add(id);count();try{localStorage.setItem(key,JSON.stringify([...kept]));return true}catch{return false}}};
 const main=$('[data-demo]');if(!main)return;
 function render(){
@@ -43,8 +44,8 @@ main.innerHTML='<section class="sheet"><small>'+['京城地点导览 · 示意�
 $('#save').onclick=e=>e.currentTarget.textContent=window.Jingyuan.collect(id)?'已收入卡册':'浏览器未允许保存';
 }
 // Only intercept the current shared demo pages. Remove a route when its independent module lands.
-const routes=new Map(keys.filter(k=>k!=="workshop").map(k=>[new URL(link(k)).pathname,k]));
-routes.set(new URL('index.html',base).pathname,'home');routes.set(base.pathname,'home');
+const routes=new Map(keys.filter(k=>k==='collection').map(k=>[new URL(link(k)).pathname,k]));
+
 let last='';
 function route(){
  if(last===location.href)return;

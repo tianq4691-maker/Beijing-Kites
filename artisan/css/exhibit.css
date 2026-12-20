@@ -1,0 +1,107 @@
+.artisan-root{--fabric:url(../assets/images/linen.svg);--gutter:max(6%,(100% - 1170px)/2);padding:0;background:#faf1df}
+.artisan-root [hidden]{display:none!important}
+.artisan-root #detail{padding:0 var(--gutter) 55px}
+.artisan-root header{height:68px;padding:0 5%;background:#faf2e4}
+.artisan-root header strong{font-size:21px}
+.artisan-root #people{gap:clamp(16px,4vw,80px);font:600 17px var(--song);letter-spacing:.13em}
+.artisan-root #people a{padding:10px 0}
+.artisan-root #people a[aria-current]{color:var(--red);border-bottom:1px solid}
+.artisan-banner{display:grid;grid-template-columns:71% 29%;height:clamp(390px,30.65vw,600px)}
+.artisan-root #inspect,.artisan-title,.artisan-preface{isolation:isolate;position:relative}
+.artisan-root #inspect{display:block;overflow:hidden;background:#d8b385;width:100%;height:100%;cursor:zoom-in;touch-action:pan-y}
+.artisan-root #inspect:before,.artisan-title:before,.artisan-preface:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--fabric) repeat center/426px;mix-blend-mode:soft-light;opacity:.92;pointer-events:none}
+.artisan-root #inspect:before{mix-blend-mode:overlay;opacity:.72}
+.artisan-root #inspect svg{position:absolute;inset:0;width:100%;height:100%}
+.artisan-root #feature{position:absolute;width:82%;height:auto;left:9%;top:-7%;transform:rotate(-9deg);transition:scale .35s;box-sizing:border-box}
+.artisan-root #feature[data-plate="63"]{top:-20%}
+.artisan-root #feature[data-plate="33"]{top:-9%}
+@media(hover:hover){.artisan-root #inspect:hover #feature{scale:1.024}.artisan-root #plates button:hover img{transform:translateY(-4px)}}
+.artisan-root #caption{position:absolute;left:4%;bottom:7%;background:#143637f0;color:#f1d9ac;font:15px/1.35 var(--song);letter-spacing:.12em;padding:7px 18px;clip-path:polygon(3% 0,97% 0,100% 16%,100% 84%,97% 100%,3% 100%,0 84%,0 16%)}
+.artisan-title{color:#ffefcf;background:#123436;display:flex;align-items:center;justify-content:space-evenly;flex-direction:column}
+.artisan-title:before{background-size:340px;opacity:.65}
+.artisan-scroll{display:flex;align-items:center;justify-content:center;gap:clamp(14px,1.6vw,34px);height:75%}
+.artisan-root .artisan-scroll h1{display:block;writing-mode:vertical-rl;font:normal clamp(62px,5.15vw,98px)/1.26 STXingkai,"华文行楷",STKaiti,KaiTi,var(--song);letter-spacing:.08em;white-space:nowrap;border-left:1px solid #f1d9acbf;padding-left:1.2vw;margin:0}
+.artisan-scroll div{display:flex;align-items:center;flex-direction:column;writing-mode:vertical-rl;flex-direction:row;justify-content:space-between;height:92%;font:clamp(17px,1.39vw,27px) var(--song);color:#f1d9ac;letter-spacing:.14em}
+.artisan-scroll span{writing-mode:horizontal-tb;color:#e34e31;border:2px solid;border-radius:3px;letter-spacing:0;font:bold 14px/1 KaiTi,serif;padding:1px}
+.artisan-arrows{display:flex;align-items:center;gap:clamp(18px,3vw,58px);color:#f1d9ac;font:18px Georgia,serif;white-space:pre}
+.artisan-root .artisan-arrows button{font:31px/34px Georgia,serif;width:40px;height:40px;border:1px solid;border-radius:50%;padding-bottom:5px}
+.artisan-root .artisan-arrows button:hover{background:#fffaF020;color:#fffaF0}
+.artisan-preface{background:#faf0dc;text-align:center;padding:20px 6% 42px;color:#292922}
+.artisan-preface:before{background-size:310px;opacity:.19;mix-blend-mode:linear-burn;mix-blend-mode:multiply}
+.artisan-corner{width:5%;stroke:#946735;fill:none;position:absolute;top:26px;left:4%}
+.artisan-corner+.artisan-corner{left:auto;right:4%;transform:scaleX(-1)}
+.artisan-root .artisan-preface h2{display:flex;align-items:center;justify-content:center;gap:24px;margin:0;font-size:clamp(30px,2.7vw,46px);letter-spacing:.18em}
+.artisan-preface h2:before,.artisan-preface h2:after{content:"";background:#aa8046;width:5vw;height:1px}
+.artisan-root .artisan-preface p{max-width:none;text-align:center;font:18px/1.9 var(--song);letter-spacing:.055em;margin:8px auto 15px;text-wrap:balance}
+.artisan-root #enter{font:600 18px/1.6 var(--song);padding:9px 33px;letter-spacing:.1em}
+.artisan-root #plates{display:flex;justify-content:center;align-items:start;gap:4vw;margin:15px auto 18px}
+.artisan-root #plates button{width:clamp(135px,14vw,240px);font:17px/2 var(--song);letter-spacing:.18em}
+.artisan-root #plates img{display:block;width:100%;height:clamp(125px,12vw,210px);transition:transform .25s}
+.artisan-root #plates [aria-selected=true] span{color:#a42e1c;border-bottom:1px solid;padding:5px 0}
+.artisan-root #plates span{display:inline-block;padding:5px 0}
+.artisan-root #inspect:focus-visible{outline-offset:-5px}
+@media(max-width:950px){
+.artisan-banner{height:350px;grid-template-columns:67% 33%}
+.artisan-root #feature{width:96%;left:2%;top:0}
+.artisan-root #feature[data-plate="63"]{top:-12%}
+.artisan-root #feature[data-plate="33"]{top:-3%}
+.artisan-root .artisan-scroll h1{font-size:54px}
+.artisan-scroll div{font-size:15px;letter-spacing:.06em}
+.artisan-root .artisan-preface p{font-size:16px}
+}
+@media(max-width:740px){
+.artisan-root header{height:56px;padding:0 5%}
+.artisan-root header strong{font-size:17px;gap:6px}
+.artisan-root header strong svg{width:25px}
+.artisan-root #people{display:none}
+.artisan-banner{height:clamp(248px,60vw,348px);grid-template-columns:minmax(0,1fr) max(33%,119px)}
+.artisan-root #feature{width:109%;left:-4%;top:1%}
+.artisan-root #feature[data-plate="63"]{top:-8%}
+.artisan-root #feature[data-plate="33"]{top:0}
+.artisan-root #caption{font-size:12px;padding:6px 9px;bottom:5%}
+.artisan-root .artisan-scroll h1{font-size:clamp(37px,9vw,52px);padding-left:6px}
+.artisan-scroll{gap:7px}
+.artisan-scroll div{font-size:12px;letter-spacing:0;height:94%}
+.artisan-scroll span{font-size:9px;border-width:1px}
+.artisan-arrows{gap:5px;font-size:12px}
+.artisan-root .artisan-arrows button{font-size:23px;width:32px;height:32px;line-height:26px}
+.artisan-preface{padding:24px 5%}
+.artisan-root .artisan-preface h2{font-size:25px;gap:10px}
+.artisan-corner{width:8%;top:24px}
+.artisan-root .artisan-preface p{font:16px/1.85 var(--song);letter-spacing:0;margin:14px auto 18px}
+.artisan-root #plates{gap:3%;margin:24px auto 12px}
+.artisan-root #plates button{width:31%;font-size:14px;letter-spacing:.04em}
+.artisan-root #plates img{height:26vw}
+.artisan-root #enter{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.artisan-root #feature,.artisan-root #plates img{transition:none}}
+.artisan-banner{grid-template-rows:minmax(0,1fr)}
+.artisan-title,.artisan-scroll{min-height:0}
+.artisan-root #inspect{background:#dfc2a1}
+.artisan-root #inspect:before{opacity:.54;mix-blend-mode:soft-light}
+.artisan-preface{background:#fff6e7}
+.artisan-preface:before{opacity:.095}
+.artisan-root #feature{top:-11%}
+@media(max-width:950px){.artisan-root #feature{top:0}}
+.artisan-scroll div{white-space:nowrap;font-size:clamp(15px,1.32vw,24px);letter-spacing:.09em}
+.artisan-scroll span{white-space:normal}
+.artisan-root #feature{top:8%;transform:translateY(-16%) rotate(-9deg)}
+.artisan-root #feature[data-plate="63"]{top:5%}
+.artisan-root #feature[data-plate="33"]{top:5%}
+.artisan-root #feature{max-width:1150px;left:50%;transform:translate(-50%,-16%) rotate(-9deg)}
+@media(max-width:1100px){.artisan-root #feature{top:14%}}
+@media(max-width:740px){
+.artisan-scroll div{font-size:12px;letter-spacing:0}
+.artisan-arrows{gap:3px;font-size:11px}
+.artisan-root #feature{top:17%}
+.artisan-root #feature[data-plate="63"]{top:9%}
+.artisan-root #feature[data-plate="33"]{top:14%}
+}
+@media(max-width:740px){
+.artisan-root header{flex-wrap:wrap;height:auto;gap:0;padding-top:5px}
+.artisan-root header strong{height:40px}
+.artisan-root #people{display:flex;order:3;width:100%;justify-content:space-around;font-size:15px}
+.artisan-root header button{min-height:40px}
+}
+
+.artisan-root .artisan-inspect{display:block;width:100%;height:100%;cursor:zoom-in}.artisan-inspect:focus-visible{outline-offset:-5px}.artisan-plate-count{display:block;font-size:12px;letter-spacing:.08em}

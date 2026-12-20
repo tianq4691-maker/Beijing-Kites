@@ -1,0 +1,97 @@
+.artisan-directory,.artisan-chapter{width:min(1180px,90%);margin:auto;padding:45px 0}
+.artisan-directory h2,.artisan-chapter h2{text-align:center;margin-bottom:26px}
+.artisan-root #entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.artisan-root #entries a{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 12px 22px;border-bottom:1px solid var(--line)}
+.artisan-root #entries img{width:100%;height:195px;object-fit:contain}
+.artisan-root #entries h3{font:600 26px var(--song);margin:12px 0 4px}
+.artisan-root #entries p{font-size:15px;text-align:center;margin:8px 0 14px;color:#526563}
+.artisan-root #entries span{color:var(--red);margin-top:auto}
+.artisan-root #detail{padding:0 0 35px;background:#faf0dc}
+.artisan-person-hero{display:grid;grid-template-columns:71% 29%;height:clamp(420px,43vw,645px)}
+.artisan-root .artisan-work-image{position:relative;isolation:isolate;min-height:0;min-width:0;display:grid;place-items:center;background:#dfc2a1;cursor:zoom-in}
+.artisan-work-image:before{content:"";position:absolute;inset:0;background:var(--fabric) repeat center/426px;mix-blend-mode:soft-light;opacity:.7;z-index:-1}
+.artisan-root .artisan-work-image img{width:88%;height:88%;min-height:0;display:block;object-fit:contain}
+.artisan-person-title{min-height:0}
+.artisan-person-title .artisan-scroll{height:72%}
+.artisan-person-title .artisan-scroll h1{border:0}
+.artisan-person-title>span{font:22px var(--song);color:#f1d9ac}
+.artisan-root .artisan-object-label{margin:0;max-width:none;background:#efe0c8;padding:12px 5%;text-align:center;font:19px/1.7 var(--song)}
+.artisan-person-actions{width:min(1180px,90%);margin:17px auto 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;color:#8e3024}
+.artisan-root .artisan-person-actions :is(a,button){padding-block:4px;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.artisan-chapter{padding:28px 0}
+.artisan-root .artisan-chapter p{margin:0 auto 10px;max-width:56em;text-align:left}
+.artisan-columns{display:grid;grid-template-columns:42% 1fr;gap:6%;align-items:start}
+.artisan-root .artisan-columns img{display:block;height:auto;max-height:490px;object-fit:contain;object-position:left}
+.artisan-root .artisan-columns figure{text-align:left}
+.artisan-root .artisan-columns figcaption{margin-top:9px}
+.artisan-root .artisan-chapter h3{font:22px var(--song);color:#982f24;margin:0 0 6px}
+.artisan-chapter details{max-width:680px;margin:auto}
+.artisan-chapter summary{cursor:pointer}
+.artisan-lineage{padding:0;margin:0;list-style:none}
+.artisan-lineage li{margin:0 0 16px}
+.artisan-lineage span{color:var(--red);font:15px var(--song);margin-right:14px}
+.artisan-lineage strong{font:600 23px var(--song)}
+.artisan-root #panel figure img{width:100%;height:min(60vh,510px);object-fit:contain}
+@media(max-width:740px){
+.artisan-root #entries{grid-template-columns:1fr;gap:12px}
+.artisan-root #entries img{height:170px}
+.artisan-directory{padding:30px 0}
+.artisan-person-hero{grid-template-columns:minmax(0,1fr) max(32%,108px);height:clamp(255px,68vw,400px)}
+.artisan-person-title>span{font-size:14px}
+.artisan-root .artisan-object-label{font-size:15px}
+.artisan-columns{grid-template-columns:1fr;gap:20px}
+.artisan-root .artisan-chapter h2{font-size:25px;margin-bottom:18px}
+.artisan-root .artisan-chapter h3{font-size:20px}
+.artisan-root .artisan-columns img{max-height:400px}
+}
+
+.artisan-root #detail{background:linear-gradient(#fff6e7ee,#fff6e7ee),url(../assets/images/linen.svg) repeat center/310px}
+.artisan-root #entries{gap:clamp(14px,2.4vw,34px)}
+.artisan-root #entries .artisan-person-card{display:block;padding:0;text-align:left;border:1px solid #cfa86b80;background:#fffaf1;color:#162f32;transition:border-color .22s,box-shadow .22s}
+.artisan-card-photo{overflow:hidden;aspect-ratio:1.55;background:#e4d8c2}
+.artisan-root #entries .artisan-card-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s ease}
+.artisan-card-fei img{object-position:center 44%}
+.artisan-card-ha img{object-position:center 48%}
+.artisan-card-kong img{object-position:center 40%}
+.artisan-card-copy{padding:16px 19px}
+.artisan-root #entries .artisan-card-copy h3{margin:0 0 7px}
+.artisan-root #entries .artisan-card-copy p{text-align:left;margin:0 0 13px;min-height:3.65em}
+.artisan-card-work{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.artisan-root #entries .artisan-card-work img{width:55px;height:44px;object-fit:contain}
+.artisan-root #entries .artisan-card-work span{margin:0;color:var(--ink);font:16px var(--song)}
+.artisan-root #entries .artisan-card-work .artisan-card-arrow{margin-left:auto;color:var(--red);font:22px Georgia;transition:transform .25s}
+.artisan-root #entries .artisan-person-card:is(:hover,:focus-visible){border-color:#a42e1c;box-shadow:0 8px 22px #3e302119}
+.artisan-root #entries .artisan-person-card:is(:hover,:focus-visible) .artisan-card-photo img{transform:scale(1.045)}
+.artisan-root #entries .artisan-person-card:is(:hover,:focus-visible) .artisan-card-arrow{transform:translateX(5px)}
+.artisan-root #entries .artisan-person-card:active{background:#f3e7d1}
+@media(max-width:740px){
+.artisan-root #entries .artisan-person-card{display:grid;grid-template-columns:36% minmax(0,1fr)}
+.artisan-card-photo{aspect-ratio:auto;position:relative}
+.artisan-root #entries .artisan-card-photo img{position:absolute;inset:0}
+.artisan-card-copy{padding:11px 13px}
+.artisan-root #entries .artisan-card-copy h3{font-size:22px}
+.artisan-root #entries .artisan-card-copy p{min-height:0;font-size:14px;line-height:1.55;margin-bottom:8px}
+.artisan-card-work{padding-top:6px;gap:5px}
+.artisan-root #entries .artisan-card-work img{width:39px;height:30px}
+.artisan-root #entries .artisan-card-work span{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+.artisan-root #entries *{transition:none!important;transform:none!important}
+}
+.artisan-traditions{max-width:1120px;width:90%;margin:40px auto 0;padding:40px 0 64px}.artisan-traditions h2{text-align:center;font-family:var(--song)}.artisan-paths{display:grid;grid-template-columns:repeat(3,1fr);margin:34px 0 40px}.artisan-paths a{display:grid;justify-items:center;color:#96422e;font-size:16px}.artisan-paths img{height:130px;width:85%;object-fit:contain;transition:transform .25s}.artisan-paths a:hover img{transform:translateY(-4px)}.artisan-paths strong{font:600 27px/1.8 var(--song);color:#162f32}.artisan-traditions details{max-width:690px;margin:30px auto 0;padding:20px 0;border-top:1px solid var(--line)}.artisan-traditions summary{font:23px/1.6 var(--song);cursor:pointer}.artisan-root .artisan-object-label{background:transparent}.artisan-root .artisan-person-actions a{font-size:17px}.artisan-root .artisan-chapter h2{font-family:var(--song)}@media(max-width:650px){.artisan-paths{grid-template-columns:1fr;gap:20px}.artisan-paths a{grid-template-columns:35% 1fr;text-align:left;justify-items:start;align-items:center}.artisan-paths img{height:84px;grid-row:span 2}.artisan-paths strong{font-size:23px}}
+.artisan-root .artisan-person-card{position:relative}
+.artisan-root .artisan-number{position:absolute;z-index:1;top:8px;left:8px;padding:1px 5px;background:#fffaF0;color:var(--red);font:14px/1.4 var(--song)}
+.artisan-related{width:min(1180px,90%);margin:20px auto 0;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 20px;color:#526563;font-size:14px}
+.artisan-related a:hover{color:var(--red)}
+.artisan-root .artisan-term{display:inline;border-bottom:1px dotted currentColor;line-height:1.2;font:inherit}
+.artisan-tip{position:fixed;z-index:20;width:max-content;max-width:min(19rem,calc(100vw - 16px));background:#fffaF0;color:#162f32;padding:9px 13px;border:1px solid var(--line);font:14px/1.7 "Microsoft YaHei",sans-serif;text-align:left;letter-spacing:normal;box-shadow:0 3px 14px #112c3018}
+.artisan-dates{width:min(600px,90%);margin:10px auto 22px;padding:0;display:flex;justify-content:space-between;list-style:none;background:linear-gradient(var(--line),var(--line)) center 5px/92% 1px no-repeat;color:#526563;font:14px/1.6 var(--song)}
+.artisan-dates li{text-align:center}.artisan-dates li:before{content:"";display:block;width:1px;height:7px;margin:2px auto 4px;background:#a79377}.artisan-dates [aria-current]{color:var(--red)}.artisan-dates [aria-current]:before{width:7px;border-radius:50%;background:var(--red)}
+.artisan-biblio,.artisan-biblio ol{list-style:none;margin:0;padding:0}.artisan-biblio h3{font:600 20px/1.5 var(--song);margin:21px 0 6px}.artisan-biblio ol li{font-size:15px;line-height:1.8;margin:4px 0}.artisan-biblio li span{color:#526563}
+/* 图谱拼贴只占标题两侧的留白。 */
+.artisan-directory,.artisan-root #detail .artisan-chapter:first-of-type{position:relative}
+.artisan-directory:before,.artisan-directory:after,.artisan-root #detail .artisan-chapter:first-of-type:after{content:"";position:absolute;pointer-events:none;top:9px;width:clamp(44px,7vw,92px);height:55px;background:center/contain no-repeat;opacity:.78}
+.artisan-directory:before{left:0;background-image:url(../assets/images/p29.webp);transform:rotate(-14deg)}
+.artisan-directory:after{right:0;background-image:url(../assets/images/p63.webp);transform:rotate(12deg)}
+.artisan-root #detail .artisan-chapter:first-of-type:after{right:0;background-image:url(../assets/images/p33.webp);transform:rotate(9deg)}
+@media(max-width:740px){.artisan-directory:before,.artisan-directory:after{height:33px;top:24px}.artisan-root #detail .artisan-chapter:first-of-type:after{width:29px;height:30px;top:0;right:-8px}}

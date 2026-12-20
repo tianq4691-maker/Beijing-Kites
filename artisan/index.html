@@ -1,10 +1,37 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>京城鸢匠 · 北京纸鸢数字记忆展</title>
-<link rel="preload" as="image" href="../shared/detail.webp">
-<link rel="stylesheet" href="../shared/site.css?v=4">
-<script defer src="../shared/site.js?v=5"></script></head>
-<body data-page="artisan">
-<main data-demo><noscript>请开启 JavaScript 浏览互动展。</noscript></main>
-</body></html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>京城鸢匠 · 北京纸鸢</title>
+<link rel="stylesheet" href="../shared/nav.css?v=11">
+<link rel="stylesheet" href="css/artisan.css">
+<script defer src="../shared/site.js?v=11"></script>
+<script defer src="data/archive.js"></script><script defer src="js/artisan.js"></script>
+<link rel="stylesheet" href="css/exhibit.css"><link rel="stylesheet" href="css/people.css"><script defer src="js/exhibit.js"></script></head><body data-page="artisan">
+<main class="artisan-root">
+<header><strong><svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 8Q9 13 17 10Q20 0 23 10Q31 13 38 8Q36 20 24 19L22 23L33 36L20 26L7 36L18 23L16 19Q4 20 2 8Z" fill="currentColor"/><path d="M6 12Q20 21 34 12M20 10V22" stroke="#fffaef" fill="none"/></svg><a id="front" href="#">北京纸鸢</a></strong><div id="people" aria-label="人物档案"></div>
+<button type="button" id="sources"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 4q5-1 10 2q5-3 10-2v15q-5-1-10 2q-5-3-10-2zM12 6v15"/></svg>资料出处</button></header>
+<section id="exhibit" aria-label="京城鸢匠专题">
+<div class="artisan-banner" role="region" aria-label="风筝图谱轮播">
+<div id="inspect" role="tabpanel" aria-labelledby="artisan-tab-1"><button class="artisan-inspect" aria-label="查看完整图谱">
+<svg viewBox="0 0 1050 470" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 316C330 408 548 26 905 46Q980 50 1070 105M570 490Q780 500 890 389T1100 331" fill="none" stroke="#ffe2a0" stroke-width="1.4"/></svg>
+<img id="feature" src="assets/images/p29.webp" alt="耄耋富贵局部">
+<span id="caption" aria-live="polite"></span>
+</button></div>
+<div class="artisan-title">
+<div class="artisan-scroll"><div>北京风筝的流派与传承<span aria-hidden="true">京華<br>紙鳶</span></div><h1 tabindex="-1">京城鸢匠</h1></div>
+<div class="artisan-arrows"><button id="prev" aria-label="上一幅">‹</button><span id="count"></span><button id="next" aria-label="下一幅">›</button></div>
+</div></div>
+<div class="artisan-preface">
+<svg class="artisan-corner" viewBox="0 0 80 56" aria-hidden="true"><path d="M1 55V1H79V9H9V55ZM18 1V34H25V1M34 1V18H42V1"/></svg>
+<svg class="artisan-corner" viewBox="0 0 80 56" aria-hidden="true"><path d="M1 55V1H79V9H9V55ZM18 1V34H25V1M34 1V18H42V1"/></svg>
+<h2>展览前言</h2>
+<p>一把竹篾，一张薄纸。北京的风筝，在一代代匠人的手中，经过<span data-term="craft">扎、糊、绘、放</span>四道工序，飞上天空。<br>从费保龄的《瓜蝶连绵》出发，走近京城鸢匠的手艺与传承。</p>
+
+<div id="plates" role="tablist" aria-label="选择图谱"></div>
+
+</div><section class="artisan-directory" id="directory" aria-labelledby="directory-title"><h2 id="directory-title">三位匠人</h2><div id="entries"></div></section><section id="traditions" class="artisan-traditions"><h2>一门手艺，三支传承</h2><div class="artisan-paths"><a href="lineage.html?family=fei#node-1"><img src="assets/images/fei-work.webp" alt=""><strong>北京扎燕风筝</strong>从费保龄到弟子 →</a><a href="lineage.html?family=ha#node-4"><img src="assets/images/ha-work.webp" alt=""><strong>风筝哈</strong>哈家五代 →</a><a href="lineage.html?family=kong#node-2"><img src="assets/images/kong-work.webp" alt=""><strong>曹氏风筝</strong>孔家三代 →</a></div><details id="collaboration"><summary>合作札记　费保龄与孔祥泽</summary><p>1962年，费保龄创作《瓜蝶连绵》。次年，他与孔祥泽共同研究《南鹞北鸢考工志》手抄残本，对照歌诀和图谱，试着把纸上的样式重新扎出来。</p><a href="https://www.ihchina.cn/ccr_detail/3233.html" target="_blank" rel="noopener">读传承人档案 ↗</a></details></section></section>
+<article id="detail" hidden></article><dialog aria-label="图谱与资料"><button id="close" aria-label="关闭">×</button><div id="panel"></div></dialog>
+</main></body></html>
+
+
+
+

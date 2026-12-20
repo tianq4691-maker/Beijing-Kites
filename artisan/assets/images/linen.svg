@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480">
+<defs>
+<pattern id="plain" width="8" height="8" patternUnits="userSpaceOnUse">
+<rect width="8" height="8" fill="#808080"/>
+<path stroke="#bbb" stroke-width="1.5" d="M1 0v8M5 0v8M0 1h8M0 5h8"/>
+<path stroke="#444" d="M3 0v8M7 0v8M0 3h8M0 7h8"/>
+<path stroke="#aaa" stroke-width="2" d="M0 5h4M4 1h4M1 0v4M5 4v4"/></pattern>
+<filter id="thread" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".32 .018" numOctaves="3" stitchTiles="stitch" result="v"/>
+<feTurbulence type="fractalNoise" baseFrequency=".013 .35" numOctaves="3" stitchTiles="stitch" result="h"/>
+<feComposite in="v" in2="h" operator="arithmetic" k2="0.5" k3="0.5" result="weave"/>
+<feDisplacementMap in="SourceGraphic" in2="weave" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+<feComposite in2="weave" operator="arithmetic" k2=".65" k3="1.5" k4="-.56"/>
+<feColorMatrix type="matrix" values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 1"/>
+</filter></defs><rect width="480" height="480" fill="url(#plain)" filter="url(#thread)"/></svg>
