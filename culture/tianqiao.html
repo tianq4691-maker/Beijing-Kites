@@ -23,8 +23,29 @@ body[data-page=culture]{margin:0;background:#f5edde}
 .culture-tianqiao-duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,6vw,90px);margin-top:45px}
 @media(max-width:620px){.culture-tianqiao-intro{padding:26px 0 5px}.culture-tianqiao-intro p:last-of-type{max-width:19em}.culture-tianqiao-kite{width:25%;top:28px;right:0}.culture-tianqiao figure img{aspect-ratio:2/1;object-fit:cover;object-position:center}.culture-tianqiao-duel{grid-template-columns:1fr;margin-top:27px;gap:16px}}
 </style>
-</head>
-<body data-page="culture">
+<link rel="stylesheet" href="../shared/edition.css"></head>
+<body data-page="culture"><style>
+#windwait{position:fixed;z-index:2147483646;pointer-events:none;bottom:13%;left:50%;transform:translateX(-50%);padding:8px 18px;align-items:center;gap:10px;color:#fff7de;background:#1e3034;font:14px serif;letter-spacing:3px;border-radius:32px;opacity:0}
+#windwait:not([hidden]){display:flex;animation:arrive .18s .28s forwards}
+@keyframes arrive{to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){#windwait svg{animation:fly 1.4s ease-in-out infinite alternate}@keyframes fly{from{transform:rotate(-15deg) translateY(3px)}to{transform:rotate(18deg) translateY(-3px)}}}
+</style>
+<div id="windwait" role="status"><svg width="30" height="34" viewBox="0 0 32 36" aria-hidden="true"><path fill="#ff9263" d="M2 6Q10 7 13 10Q14 0 19 6L19 10Q24 7 30 6Q31 17 19 17L28 29L16 21L4 29L13 17Q1 17 2 6"/><path fill="none" stroke="#fff7de" d="M16 9V19Q5 33 17 35M4 9L16 15L28 9"/></svg>候风中</div>
+<script>
+(()=>{
+const w=document.getElementById('windwait');
+let timer;
+function end(){clearTimeout(timer);w.hidden=true}
+function start(){clearTimeout(timer);w.hidden=false;timer=setTimeout(end,12000)}
+start();addEventListener('pageshow',end);addEventListener('load',end);
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');
+ if(!a||a.target||a.hasAttribute('download')||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.origin!==location.origin||a.pathname===location.pathname)return;
+ start()
+});
+})();
+</script>
+
 <main class="culture-tianqiao">
 <header><a href="index.html">← 鸢起京华</a>　<a href="../home/index.html#clock">在地图中查看 ↗</a></header>
 <div class="culture-tianqiao-intro">

@@ -33,8 +33,29 @@ body[data-page=culture]{margin:0;background:#f5edde}
 .culture-market-text{margin-top:clamp(80px,10vw,155px);padding-right:0}
 @media(max-width:740px){.culture-market-hero figure{margin:24px 0 0}.culture-market .culture-kite{width:29%;left:0;bottom:-11%}.culture-market figcaption{padding-left:32%}.culture-market-text{margin-top:76px}}
 </style>
-</head>
-<body data-page="culture">
+<link rel="stylesheet" href="../shared/edition.css"></head>
+<body data-page="culture"><style>
+#windwait{position:fixed;z-index:2147483646;pointer-events:none;bottom:13%;left:50%;transform:translateX(-50%);padding:8px 18px;align-items:center;gap:10px;color:#fff7de;background:#1e3034;font:14px serif;letter-spacing:3px;border-radius:32px;opacity:0}
+#windwait:not([hidden]){display:flex;animation:arrive .18s .28s forwards}
+@keyframes arrive{to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){#windwait svg{animation:fly 1.4s ease-in-out infinite alternate}@keyframes fly{from{transform:rotate(-15deg) translateY(3px)}to{transform:rotate(18deg) translateY(-3px)}}}
+</style>
+<div id="windwait" role="status"><svg width="30" height="34" viewBox="0 0 32 36" aria-hidden="true"><path fill="#ff9263" d="M2 6Q10 7 13 10Q14 0 19 6L19 10Q24 7 30 6Q31 17 19 17L28 29L16 21L4 29L13 17Q1 17 2 6"/><path fill="none" stroke="#fff7de" d="M16 9V19Q5 33 17 35M4 9L16 15L28 9"/></svg>候风中</div>
+<script>
+(()=>{
+const w=document.getElementById('windwait');
+let timer;
+function end(){clearTimeout(timer);w.hidden=true}
+function start(){clearTimeout(timer);w.hidden=false;timer=setTimeout(end,12000)}
+start();addEventListener('pageshow',end);addEventListener('load',end);
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');
+ if(!a||a.target||a.hasAttribute('download')||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.origin!==location.origin||a.pathname===location.pathname)return;
+ start()
+});
+})();
+</script>
+
 <main class="culture-market">
 <header><a href="index.html">← 鸢起京华</a>　<a href="../home/index.html#park">在地图中查看 ↗</a></header>
 <div class="culture-market-hero">
