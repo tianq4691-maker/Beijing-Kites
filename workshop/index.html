@@ -1,10 +1,116 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>纸上万象 · 北京纸鸢数字记忆展</title>
-<link rel="preload" as="image" href="../shared/detail.webp">
-<link rel="stylesheet" href="../shared/site.css?v=4">
-<script defer src="../shared/site.js?v=4"></script></head>
-<body data-page="workshop">
-<main data-demo><noscript>请开启 JavaScript 浏览互动展。</noscript></main>
-</body></html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#162f32">
+  <title>纸上万象 · 北京纸鸢数字记忆</title>
+  <meta name="description" content="从传统风筝工坊走进数字纸鸢图鉴，按形制、结构和纹样浏览北京风筝。">
+  
+  <link rel="stylesheet" href="css/workshop.css?v=5">
+  <script src="make/data/shapes.js" defer></script><script src="js/workshop.js?v=6" defer></script>
+<link rel="stylesheet" href="../workshop/nav.css"></head>
+<body class="workshop-local" data-page="workshop">
+  
+  <script src="../shared/site.js?v=5"></script>
+<main class="workshop" data-endpoint="exhibit.json">
+    <section id="workshop" class="workshop-hero" aria-labelledby="workshop-title">
+      <div class="workshop-setting">
+        <img src="assets/images/workshop.webp" alt="" width="1902" height="827" fetchpriority="high">
+        <a class="workshop-marker marker-kite" href="#atlas/shape"><span aria-hidden="true"></span>纸鸢 · 形制</a>
+        <a class="workshop-marker marker-frame" href="#atlas/structure"><span aria-hidden="true"></span>竹骨 · 结构</a>
+        <a class="workshop-marker marker-paint" href="#atlas/motif"><span aria-hidden="true"></span>画具 · 纹样</a>
+        <small class="workshop-illustration-credit">工坊场景插画 · AI 生成</small>
+      </div>
+      <div class="workshop-intro">
+        <div class="workshop-intro-label">北京纸鸢工坊</div>
+        <h1 id="workshop-title">纸上万象</h1>
+        <p>一架竹骨，一面丹青。<br>从老北京的风筝工坊，读懂纸鸢的形与意。</p>
+        <a class="workshop-action" href="#atlas/shape">浏览图鉴 ↓</a> <a class="workshop-action craft" href="make/index.html">动手制鸢 →</a>
+      </div>
+    </section>
+
+    <nav class="workshop-sections" aria-label="纸上万象分区">
+      <div class="workshop-width">
+        <a href="#atlas/shape" data-section="atlas" aria-current="location">数字纸鸢图鉴</a>
+        <a href="#motifs" data-section="motifs">纹样寻踪</a>
+        <a href="#compare" data-section="compare">纸鸢对读</a>
+        <a href="make/index.html">互动数字工坊</a>
+        
+      </div>
+    </nav>
+    <section id="atlas" class="workshop-atlas workshop-width" aria-labelledby="atlas-title">
+      <div class="workshop-atlas-head">
+        <div>
+          <h2 id="atlas-title">数字纸鸢图鉴</h2>
+          <p>从扎燕图谱、馆藏作品与文献图像中认识北京风筝。</p>
+        </div>
+        <div class="workshop-atlas-meta">
+          <p id="workshop-total" class="workshop-total"></p>
+          <a id="workshop-references" href="#references" hidden>参考资料</a>
+        </div>
+      </div>
+      <div class="workshop-modes" aria-label="图鉴分类">
+        <a href="#atlas/shape" data-mode="shape" aria-current="true"><strong>形制</strong><span>看纸鸢外形</span></a>
+        <a href="#atlas/structure" data-mode="structure"><strong>结构</strong><span>读骨架分类</span></a>
+        <a href="#atlas/motif" data-mode="motif"><strong>纹样</strong><span>寻画中纹饰</span></a>
+        <a href="#atlas/meaning" data-mode="meaning"><strong>寓意</strong><span>从题意找作品</span></a>
+        <a href="#atlas/scene" data-mode="scene"><strong>场景</strong><span>寻收藏与传承地</span></a>
+        <a href="#atlas/event" data-mode="event"><strong>事件</strong><span>看传承经历</span></a>
+      </div>
+      <p id="workshop-axis-note" class="workshop-axis-note" hidden></p>
+      <div class="workshop-filters" aria-label="筛选展品">
+        <label class="workshop-search"><span class="workshop-search-icon" aria-hidden="true"></span><span class="workshop-sr">关键词</span>
+          <input id="workshop-query" type="search" placeholder="搜索作品、形制、制作者或纹样" maxlength="120" autocomplete="off">
+        </label>
+        <label class="workshop-select"><span class="workshop-sr" id="workshop-tag-label">形制分类</span><select id="workshop-tag" aria-labelledby="workshop-tag-label"><option value="">全部形制</option></select></label>
+        <label class="workshop-select"><span class="workshop-sr">资料类型</span><select id="workshop-kind"><option value="">全部类型</option></select></label>
+        <label hidden class="workshop-select workshop-image-filter"><span class="workshop-sr">图像情况</span><select id="workshop-images">
+          <option value="">全部图像情况</option>
+          <option value="image">含本地图像</option>
+          <option value="record">仅资料记录</option>
+        </select></label>
+      </div>
+      <div class="workshop-results">
+        <p id="workshop-count" role="status">正在读取展品…</p>
+        <button type="button" id="workshop-reset" hidden>清除筛选</button>
+      </div>
+      <div id="workshop-entries" class="workshop-grid"></div>
+      <noscript><p>请启用浏览器的 JavaScript 以查看图鉴。</p></noscript>
+    </section>
+    <section id="motifs" class="workshop-atlas workshop-width" aria-labelledby="motifs-title" hidden>
+      <div class="workshop-atlas-head"><div>
+        <h2 id="motifs-title">纹样寻踪</h2>
+        <p>同一种花鸟在不同画面里如何取意？选一个主题，沿着原书和馆藏作品细看。</p>
+      </div></div>
+      <nav id="workshop-motif-themes" class="workshop-compare-presets" aria-label="纹样主题"></nav>
+      <div id="workshop-motif-studies"></div>
+    </section>
+    <section id="compare" class="workshop-atlas workshop-width" aria-labelledby="compare-title" hidden>
+      <div class="workshop-atlas-head"><div>
+        <h2 id="compare-title">纸鸢对读</h2>
+        <p>并排观察燕翼、尾形和纹样，再用展签核对图谱与馆藏资料。</p>
+      </div></div>
+      <nav class="workshop-compare-presets" aria-label="对读专题">
+        <a href="#compare/AT-P058/AT-P059">同一谱式的两张图版</a>
+        <a href="#compare/AT-P058/CA-A07">从图谱到馆藏</a>
+        <a href="#compare/CA-A04/CA-A48">两位作者的《瓜蝶连绵》</a>
+      </nav>
+      <div id="workshop-comparison" class="workshop-comparison"></div>
+    </section>
+    <section id="studio" class="workshop-reserved workshop-width" aria-labelledby="studio-title" hidden>
+      <h2 id="studio-title">互动数字工坊</h2>
+      <p>制作台筹备中。先到结构图鉴认识风筝的骨架分类。</p>
+      <a class="workshop-action" href="#atlas/structure">查看结构图鉴 <span aria-hidden="true">→</span></a>
+    </section>
+    <section id="community" class="workshop-reserved workshop-width" aria-labelledby="community-title" hidden>
+      <h2 id="community-title">百鸢共赏</h2>
+      <p>创作展区筹备中。北京纸鸢展品可在数字纸鸢图鉴浏览。</p>
+      <a class="workshop-action" href="#atlas/shape">返回数字纸鸢图鉴 <span aria-hidden="true">→</span></a>
+    </section>
+    <dialog id="workshop-detail" class="workshop-dialog" aria-labelledby="workshop-detail-title">
+      <div id="workshop-detail-content"></div>
+    </dialog>
+  </main>
+</body>
+</html>

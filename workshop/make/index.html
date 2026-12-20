@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>纸上万象 · 数字工坊 | 北京纸鸢</title>
+<meta name="description" content="选形制、糊纸面、绘燕纹、题名寄意，亲手做一只属于自己的扎燕纸鸢。">
+
+<link rel="stylesheet" href="css/workshop.css?v=20261217b">
+<link rel="stylesheet" href="../../workshop/nav.css"></head>
+<body data-page="workshop">
+
+
+
+<script src="../../shared/site.js?v=5"></script>
+<main class="workshop-main"><a class="back" href="../index.html#atlas/shape">← 返回纸鸢图鉴</a>
+
+  <nav class="workshop-steps" id="wsSteps" aria-label="创作步骤">
+    <ol>
+      <li><button type="button" data-step="1" aria-current="step"><i>1</i><span>择形制</span></button></li>
+      <li><button type="button" data-step="2"><i>2</i><span>糊纸面</span></button></li>
+      <li><button type="button" data-step="3"><i>3</i><span>绘燕纹</span></button></li>
+      <li><button type="button" data-step="4"><i>4</i><span>题名寄意</span></button></li>
+      <li><button type="button" data-step="5"><i>5</i><span>成鸢放飞</span></button></li>
+    </ol>
+    <p class="workshop-step-hint" id="wsStepHint" aria-live="polite">第一步 · 先认一认六种扎燕</p>
+  </nav>
+
+  <div class="workshop-bench">
+
+    <aside class="workshop-side workshop-side-left" id="wsLeft" aria-label="素材库"></aside>
+
+    <section class="workshop-stage" aria-label="纸鸢创作画布">
+      <div class="workshop-canvas-wrap" id="wsCanvasWrap">
+        <canvas id="wsPaper"></canvas>
+        <canvas id="wsMotifs"></canvas>
+        <canvas id="wsStrokes"></canvas>
+        <canvas id="wsOverlay" tabindex="0" role="application"
+                aria-label="纸鸢画布，可用鼠标或手指绘制，方向键微调所选纹样"></canvas>
+        <div class="workshop-loading" id="wsLoading"><span>正在铺开图版…</span></div>
+        <div class="workshop-empty" id="wsEmpty" hidden></div>
+      </div>
+      <div class="workshop-cardview" id="wsCardView" hidden></div>
+      <p class="workshop-caption" id="wsCaption"></p>
+    </section>
+
+    <aside class="workshop-side workshop-side-right" id="wsRight" aria-label="工具与设置"></aside>
+
+  </div>
+
+  <div class="workshop-bottom">
+    <button type="button" class="workshop-btn workshop-btn-ghost" id="wsPrev">上一步</button>
+    <p class="workshop-count" id="wsCount">1 / 5</p>
+    <div class="workshop-bottom-right">
+      <button type="button" class="workshop-btn workshop-btn-ghost" id="wsReset">重置</button>
+      <button type="button" class="workshop-btn workshop-btn-main" id="wsNext">下一步</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- 放飞动画 -->
+<div class="workshop-fly" id="wsFly" hidden>
+  <div class="workshop-fly-sky" aria-hidden="true">
+    <span class="workshop-fly-cloud workshop-fly-cloud-a"></span>
+    <span class="workshop-fly-cloud workshop-fly-cloud-b"></span>
+    <span class="workshop-fly-hill"></span>
+  </div>
+  <div class="workshop-fly-stage">
+    <img class="workshop-fly-kite" id="wsFlyKite" alt="你创作的纸鸢升入天空">
+    <svg class="workshop-fly-string" viewBox="0 0 200 520" aria-hidden="true" preserveAspectRatio="none">
+      <path id="wsFlyLine" d="M100 0C96 120 104 240 100 520" fill="none" stroke="#8B6B44" stroke-width="1.2" stroke-opacity=".5"/>
+    </svg>
+    <p class="workshop-fly-word" id="wsFlyWord">愿此鸢上达</p>
+  </div>
+  <div class="workshop-fly-actions" id="wsFlyActions">
+    <button type="button" class="workshop-btn workshop-btn-ghost" data-fly="close">收线回坊</button>
+    <button type="button" class="workshop-btn workshop-btn-main" data-fly="again">再做一只</button>
+  </div>
+  <button type="button" class="workshop-fly-x" data-fly="close" aria-label="关闭放飞动画">×</button>
+</div>
+
+<!-- 原作图版灯箱 -->
+<div class="workshop-lightbox" id="wsLightbox" hidden>
+  <div class="workshop-lb-panel" role="dialog" aria-modal="true" aria-label="原作图版">
+    
+    <p class="workshop-lb-note" id="wsLbNote"></p>
+    <div class="workshop-lb-grid" id="wsLbGrid"></div>
+  </div>
+</div>
+
+<noscript>
+  <p style="padding:24px;font-family:serif">这个工坊需要开启 JavaScript 才能动笔。</p>
+</noscript>
+
+<script src="data/shapes.js?v=20261217b"></script>
+<script src="data/motifs.js?v=20261217b"></script>
+
+<script src="js/textures.js?v=20261217b"></script>
+<script src="js/studio.js?v=20261217b"></script>
+<script src="js/app.js?v=20261217b"></script>
+</body>
+</html>

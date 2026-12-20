@@ -21,7 +21,7 @@ const cards=[
 ['stamp','culture','方寸纸鸢','1980 年发行的 T.50《风筝》邮票里有雏燕、瘦燕、半瘦燕和比翼燕。看看四枚邮票，哪一只的翅膀最舒展？','paint','https://stampprint.chinapost.com.cn/ypc/report/1909/6067-1.html'],
 ['fly','culture','一线放飞','抬头看燕子，低头看线轴。地面的人一收一放，手心就能感到风的变化。你记得第一次放风筝的地方吗？','ha']];
 const find=id=>cards.find(c=>c[0]===id);
-const addr=id=>link(find(id)[1],id);
+const addr=id=>['frame','paste','paint'].includes(id)?link('workshop/make',({frame:'shape',paste:'paper',paint:'paint'})[id]):link(find(id)[1],id);
 const key='jingyuan.cards.v1';let kept=new Set();
 function read(){try{kept=new Set(JSON.parse(localStorage.getItem(key)||'[]').filter(find))}catch{}}
 read();
@@ -43,7 +43,7 @@ main.innerHTML='<section class="sheet"><small>'+['京城地点导览 · 示意�
 $('#save').onclick=e=>e.currentTarget.textContent=window.Jingyuan.collect(id)?'已收入卡册':'浏览器未允许保存';
 }
 // Only intercept the current shared demo pages. Remove a route when its independent module lands.
-const routes=new Map(keys.map(k=>[new URL(link(k)).pathname,k]));
+const routes=new Map(keys.filter(k=>k!=="workshop").map(k=>[new URL(link(k)).pathname,k]));
 routes.set(new URL('index.html',base).pathname,'home');routes.set(base.pathname,'home');
 let last='';
 function route(){
@@ -106,3 +106,4 @@ for(const ev of ['pointerdown','touchend','keydown','click'])document.addEventLi
 document.addEventListener('visibilitychange',()=>{if(document.hidden){ctx?.suspend();sync()}else start()});
 start()
 })();
+
