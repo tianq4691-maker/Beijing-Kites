@@ -1,13 +1,13 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preload" as="image" href="home/k074.webp"><link rel="preload" href="shared/song.woff" as="font" type="font/woff" crossorigin><script defer src="shared/plates.js"></script><title>京华鸢图 · 北京纸鸢</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preload" as="image" href="home/scene074.webp"><link rel="preload" href="shared/song.woff" as="font" type="font/woff" crossorigin><script defer src="shared/courtyard.js"></script><title>京华鸢图 · 北京纸鸢</title>
 <link rel="stylesheet" href="shared/nav.css?v=11"><link rel="stylesheet" href="home/css/home.css">
-<script defer src="shared/site.js?v=11"></script><script defer src="home/data/places.js"></script><script defer src="home/js/routes.js"></script><script defer src="home/js/home.js"></script><link rel="stylesheet" href="shared/edition.css"></head>
+<script defer src="shared/site.js?v=11"></script><script defer src="home/data/places.js"></script><script defer src="home/js/routes.js"></script><script defer src="home/js/home.js"></script><link rel="stylesheet" href="shared/courtyard.css"></head>
 <body data-page="home"><style>
 #windwait{position:fixed;z-index:2147483646;pointer-events:none;bottom:13%;left:50%;transform:translateX(-50%);padding:8px 18px;align-items:center;gap:10px;color:#fff7de;background:#1e3034;font:14px serif;letter-spacing:3px;border-radius:32px;opacity:0}
 #windwait:not([hidden]){display:flex;animation:arrive .18s .28s forwards}
 @keyframes arrive{to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){#windwait svg{animation:fly 1.4s ease-in-out infinite alternate}@keyframes fly{from{transform:rotate(-15deg) translateY(3px)}to{transform:rotate(18deg) translateY(-3px)}}}
 </style>
-<div id="windwait" role="status"><svg width="30" height="34" viewBox="0 0 32 36" aria-hidden="true"><path fill="#ff9263" d="M2 6Q10 7 13 10Q14 0 19 6L19 10Q24 7 30 6Q31 17 19 17L28 29L16 21L4 29L13 17Q1 17 2 6"/><path fill="none" stroke="#fff7de" d="M16 9V19Q5 33 17 35M4 9L16 15L28 9"/></svg>候风中</div>
+<div id="windwait" role="status"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path class="paper" fill="#f9e5bf" d="M2 9Q11 9 16 13V8Q20 1 24 8V13Q29 9 38 9Q39 20 24 20L35 36L20 25L5 36L16 20Q1 20 2 9"/><path class="paint" fill="#d64322" d="M4 10Q12 10 18 15Q9 22 4 10M36 10Q28 10 22 15Q31 22 36 10M20 21L9 33L17 21M20 21L31 33L23 21"/><path fill="none" stroke="#e3ac66" stroke-width="1.3" d="M20 6V24M3 10Q20 23 37 10M5 36L20 16L35 36M14 20H26"/></svg>候风中</div>
 <script>
 (()=>{
 const w=document.getElementById('windwait');
@@ -25,20 +25,14 @@ document.addEventListener('click',e=>{
 
 <main class="home-root" id="home-root">
 <section class="home-cover" id="home-cover">
-<div class="sky">
-<svg viewBox="0 0 500 500" aria-hidden="true"><path d="M250 229 C205 510 50 425 -220 710" fill="none" stroke="#463e35" stroke-width=".8"/></svg>
-<a id="plate" href="workshop/index.html#work/AT-P074"><img src="home/k074.webp" fetchpriority="high" alt="十福燕，费保龄绘"></a>
-</div>
+<a id="plate" href="workshop/index.html#work/AT-P074"><img src="home/scene074.webp" fetchpriority="high" alt="十福燕工坊场景示意，点击查看原图"></a>
 <div class="inscription">
 <div class="eyebrow">北京纸鸢　数字记忆展</div>
-<h1>京华鸢图<small>燕京</small></h1>
-<div class="roman">BEIJING KITES</div>
-<p>循着一根风筝线，走过五个时期的北京城。</p>
-<div class="entries"><a href="#map">入城寻鸢 <span>⟶</span></a><a href="#flat">平面导览</a></div>
+<h1><img src="home/ink.webp" alt="京华鸢图"></h1><div class="entries"><a href="#map">入城寻鸢 <span>⟶</span></a><a href="#flat">平面导览</a></div>
 </div>
 <div class="colophon">
-<button aria-label="上一幅" data-turn="-1">←</button><span id="folio">01</span> / 03<button aria-label="下一幅" data-turn="1">→</button>
-<a id="legend" aria-live="polite" href="workshop/index.html#work/AT-P074">十福燕　·　小燕　　费保龄 绘 ↗</a>
+<button aria-label="上一幅" data-turn="-1">←</button><span id="folio">01</span><i></i>03<button aria-label="下一幅" data-turn="1">→</button>
+<a id="legend" aria-live="polite" href="workshop/index.html#work/AT-P074">十福燕　·　查看原图 ↗</a><small>AI 场景演绎</small>
 </div>
 </section>
 

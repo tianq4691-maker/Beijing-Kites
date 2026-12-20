@@ -1,0 +1,68 @@
+@font-face{font-family:Plate;src:url(song.woff) format('woff');font-weight:700;font-display:swap}
+:root,body .artisan-root,body .culture-root,body .home-root{--paper:#faf4e8;--ink:#36271c;--red:#a0331e;--line:#a87c524d;--workshop-ink:#34251c;--workshop-paper:#faf5ec;--workshop-green:#593e2a;--workshop-red:#99301b;--workshop-muted:#6b584a;--workshop-border:#d9c6ab}
+body .artisan-root,body .culture-root,body .home-root,body[data-page=collection]{background:#faf5eb;color:#34271e}
+body .jy{background:#291c14;color:#fff1d9;font:500 16px "Songti SC","Noto Serif CJK SC",SimSun,serif;border-bottom:1px solid #f6dfb250;letter-spacing:.09em;padding:0 4%;gap:3vw}
+body .jy .brand{margin-right:auto;font:700 22px Plate,serif}
+body .jy .brand svg{color:#f7e2bc;width:36px}
+body .jy nav{gap:3vw}
+body .jy nav a[aria-current],body .jy a:hover,body .jy .book span{color:#ffce8c;border-color:#db9858}
+body .ambient{background:#37261a}
+body #windwait:not([hidden]){background:#25170eed;color:#fbe4bc;border:1px solid #b9814e70;padding:6px 18px}
+@media(prefers-reduced-motion:no-preference){
+#windwait .paper{animation:pastePaper 2.4s infinite}
+#windwait .paint{animation:paintPaper 2.4s infinite}
+@keyframes pastePaper{0%,14%,100%{opacity:0}40%,88%{opacity:1}}
+@keyframes paintPaper{0%,44%,100%{opacity:0}67%,88%{opacity:1}}
+}
+body:has(#home-cover:not([hidden])) .jy{position:absolute;inset:0 0 auto;background:linear-gradient(#120b05b8,transparent);text-shadow:0 1px 5px black}
+body:has(#home-cover:not([hidden])) .ambient{position:fixed;top:auto;bottom:3%;right:3.5%;color:#fff1da;background:transparent;border:none;filter:drop-shadow(0 1px 3px black)}
+#home-cover{height:100svh;min-height:480px;position:relative;color:#fff2da;background:#160f09;font:16px "Songti SC","Noto Serif CJK SC",SimSun,serif;isolation:isolate}
+#plate,#plate img,#plate:after,#home-cover:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 20%}
+#plate{transition:transform .45s,opacity .42s}
+#plate:after{content:'';background:linear-gradient(0deg,#0c0502c2,transparent 21%,transparent 78%,#10070242),linear-gradient(90deg,#130b0466,transparent 48%);pointer-events:none}
+#home-cover:before{content:'';background:linear-gradient(115deg,transparent 32%,#240f0380 45%,transparent 63%);pointer-events:none;z-index:1}
+#home-cover.entering #plate{transform:scale(1.1);opacity:.22}
+.inscription,.colophon{position:absolute;left:4%;z-index:2;text-shadow:0 2px 5px #100704}
+.inscription{top:44%;transform:translateY(-50%)}
+.eyebrow{letter-spacing:.45em;font-size:clamp(13px,1.18vw,22px)}
+.inscription h1{margin:1.5vw 0 2.5vw -1.6vw;width:28vw;line-height:1}
+.inscription h1 img{width:100%;display:block;filter:drop-shadow(1px 2px 5px #13090080)}
+.entries,.colophon{display:flex;align-items:center}
+.entries{gap:2.7vw;letter-spacing:.26em;font-size:clamp(18px,1.5vw,32px)}
+.entries span{display:inline-block;transform:scaleX(1.75);margin-left:1em;transition:translate .3s}
+.entries a:hover span{translate:8px}
+.entries a+a{font-size:13px;letter-spacing:.16em;color:#ead9c1;border-bottom:1px solid #ffffff69;padding:5px 0}
+#home-cover a:hover,#home-cover button:hover{color:#ffc981}
+.colophon{bottom:3%;gap:12px;font:16px Georgia,serif;letter-spacing:.07em}
+.colophon button{font:21px Georgia;width:36px;height:40px;padding:0}
+.colophon i{width:3.3vw;height:1px;background:#ffe8c6b0}
+#legend{font:15px "Songti SC","Noto Serif CJK SC",serif;margin-left:1em}
+.colophon small{font:12px serif;letter-spacing:1px;color:#ecdbc3}
+@media(prefers-reduced-motion:no-preference){
+#home-cover:before{animation:lightshift 10s ease-in-out infinite alternate}
+@keyframes lightshift{from{transform:translateX(-18%);opacity:.15}to{transform:translateX(18%);opacity:.55}}
+.revealed{animation:unveil .62s both}
+@keyframes unveil{from{opacity:0}to{opacity:1}}
+}
+@media(max-aspect-ratio:3/2){
+#plate img{object-position:32% 0}
+#plate:after{background:linear-gradient(90deg,#110a05a6,transparent 52%),linear-gradient(0deg,#130900c9,transparent 23%,transparent 80%,#170b0677)}
+}
+@media(max-width:900px){
+body .jy{gap:0;font-size:14px;letter-spacing:.02em}
+body .jy nav{gap:0}body .jy .brand{font-size:18px}
+}
+@media(max-aspect-ratio:1/1),(max-width:700px) and (orientation:portrait){
+#home-cover{min-height:565px}
+#plate img{top:10%;height:75%;object-position:71% 15%;mask-image:linear-gradient(transparent,black 12%,black 69%,transparent)}
+#plate:after{background:linear-gradient(0deg,#100804 4%,#160c069c 28%,transparent 56%)}
+.inscription{top:auto;transform:none;bottom:13%;left:7%}
+.inscription h1{width:min(62vw,34svh);margin:6px 0 14px -3vw}
+.entries{gap:12vw}.eyebrow{font-size:12px;letter-spacing:.28em}
+.colophon{gap:4px;font-size:13px;bottom:2.5%}.colophon button{width:30px}
+#legend{font-size:12px;margin-left:4px;letter-spacing:0}
+.colophon small{position:absolute;bottom:-6px;right:0;font-size:10px}
+}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:3/2){#plate img{object-position:15% 0}}
+@media(min-aspect-ratio:2/1){#plate img{object-position:center 6%}}
+body .jy .brand svg{color:#d17b42}
