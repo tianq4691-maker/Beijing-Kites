@@ -195,7 +195,7 @@
       html += '<section class="workshop-sec">' + panelHead('选纸小记', '') +
         '<p class="workshop-formhint-note" style="margin:0">扎燕多糊高丽纸或绢：生宣吸水，笔痕发毛；绢面经纬可见，色沉在底下。纹理只在燕身内。</p></section>';
     } else if (state.step === 3) {
-      html += '<section class="workshop-sec">' + panelHead('创作纹样', MOTIFS_ALL.length + ' 枚') +
+      html += '<section class="workshop-sec">' + panelHead('传统纹样', MOTIFS_ALL.length + ' 枚') +
         '<div class="workshop-motifbar" id="wsCats">' +
         CATS.map(function (c) {
           return '<button type="button" class="workshop-chip" data-cat="' + c.key + '" aria-pressed="' +
@@ -203,7 +203,7 @@
         }).join('') + '</div>' +
         '<div class="workshop-motifs" id="wsMotifGrid">' + motifGrid() + '</div></section>';
       html += '<section class="workshop-sec">' + panelHead('创作参考', '') +
-        '<a class="workshop-jylink" target="_blank" rel="noopener" href="../index.html#motifs">查阅纹样题解 ↗</a></section>';
+        '<div class="workshop-refs" id="wsRefs">' + refGrid(3) + '</div><small>点图浏览全部 75 张参考图 · 课程学习使用，授权待核</small><a class="workshop-jylink" target="_blank" rel="noopener" href="../index.html#motifs">查阅纹样题解 ↗</a></section>';
     } else if (state.step === 4) {
       html += panel('形制与纸', '当前', smallSummary());
       html += '<section class="workshop-sec">' + panelHead('可选形制', '换形会清空画面') +
@@ -212,7 +212,7 @@
       html += panel('作品信息', '', smallSummary());
       html += '<section class="workshop-sec">' + panelHead('创作说明', '') +
         '<p class="workshop-formhint-note" style="margin:0">这只燕的形制来自《曹雪芹扎燕风筝图谱考工志》的图版，' +
-        '纹样为本站新绘示意，由你拼配，笔迹出自你手。它属于“用户创作”，与原作区分标注。</p></section>';
+        '纹样取自图版，由你拼配，笔迹出自你手。它属于“用户创作”，与原作区分标注。</p></section>';
     }
     els.left.innerHTML = html;
     bindLeft();
@@ -264,7 +264,7 @@
     var list = limit ? REFS.slice(0, limit) : REFS;
     return list.map(function (r) {
       return '<button type="button" class="workshop-ref" data-ref="' + r.id + '" title="P' + r.page + ' · ' + r.title + '">' +
-        '<img src="' + r.file + '" alt="' + r.title + r.form + '" loading="lazy">' +
+        '<img data-art="' + r.file + '" alt="' + r.title + r.form + '" loading="lazy">' +
         '<span>' + r.form + '</span></button>';
     }).join('');
   }
@@ -440,7 +440,7 @@
       '<section class="workshop-sec">' + panelHead('关于这只燕', '') +
       '<p class="workshop-formhint-note" style="margin:0">形制：' + shapeName() + '。纸面：' + matName() +
       '。纹样 ' + studio.motifs.length + ' 枚，笔迹 ' + studio.strokes.length + ' 笔。' +
-      '形制参考传统图谱，纹样为新绘示意；你的笔迹与题名是新的。</p>' +
+      '形制参考传统图谱，纹样取自图谱；你的笔迹与题名是新的。</p>' +
       '<p class="workshop-formhint-note" style="margin:10px 0 0">董邦达为《南鹞北鸢考工志》作序，' +
       '称曹雪芹所绘风筝“以天为纸，将云拟水”。</p>' +
       jyLink('artisan:fei', '人物档案', '费保龄 · 扎燕风筝') + '</section>';
@@ -975,7 +975,7 @@
     els.lbGrid.innerHTML = REFS.map(function (x) {
       return '<button type="button" class="workshop-lb-item" data-lbid="' + x.id + '" style="border-color:' +
         (x.id === id ? 'var(--seal)' : 'var(--rule-soft)') + '">' +
-        '<img src="' + x.file + '" alt="' + x.title + x.form + '" loading="lazy">' +
+        '<img data-art="' + x.file + '" alt="' + x.title + x.form + '" loading="lazy">' +
         '<p>P' + x.page + ' · ' + x.title + '<br>' + x.form + '</p></button>';
     }).join('');
     els.lbGrid.querySelectorAll('[data-lbid]').forEach(function (b) {

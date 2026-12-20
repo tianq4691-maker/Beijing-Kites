@@ -91,7 +91,7 @@
 .workshop-modes a:hover { border-color: #a87352; }
 .workshop-modes a[aria-current] { border-color: #ba6753; background: #f5e8dd; color: #8a2c1e; box-shadow: inset 3px 0 var(--workshop-red); }
 .workshop-axis-note { color: var(--workshop-muted); padding-top: 10px; font-size: 13px; }
-.workshop-filters { margin-top: 14px; display: grid; grid-template-columns: minmax(155px, 1fr) minmax(115px, 175px) minmax(115px, 150px); gap: 10px; }
+.workshop-filters { margin-top: 14px; display: grid; grid-template-columns: minmax(155px, 1fr) minmax(115px, 175px) minmax(115px, 150px) minmax(132px, 165px); gap: 10px; }
 .workshop-search, .workshop-select { display: flex; align-items: center; position: relative; min-width: 0; }
 .workshop-search input, .workshop-select select { width: 100%; min-width: 0; min-height: 43px; border: 1px solid #d5cbbb; border-radius: 2px; background: #fffdf7; padding: 7px 12px; font-size: 14px; }
 .workshop-search input { padding-left: 39px; }

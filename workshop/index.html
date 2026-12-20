@@ -7,13 +7,13 @@
   <title>纸上万象 · 北京纸鸢数字记忆</title>
   <meta name="description" content="从传统风筝工坊走进数字纸鸢图鉴，按形制、结构和纹样浏览北京风筝。">
   
-  <link rel="stylesheet" href="css/workshop.css?v=5">
-  <script src="make/data/shapes.js" defer></script><script src="js/workshop.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/workshop.css?v=8">
+  <script src="make/data/shapes.js" defer></script><script src="images.js" defer></script><script src="js/workshop.js?v=8" defer></script>
 <link rel="stylesheet" href="../workshop/nav.css"></head>
 <body class="workshop-local" data-page="workshop">
   
   <script src="../shared/site.js?v=5"></script>
-<main class="workshop" data-endpoint="exhibit.json">
+<main class="workshop" data-endpoint="exhibit.json?v=8">
     <section id="workshop" class="workshop-hero" aria-labelledby="workshop-title">
       <div class="workshop-setting">
         <img src="assets/images/workshop.webp" alt="" width="1902" height="827" fetchpriority="high">
@@ -43,7 +43,7 @@
       <div class="workshop-atlas-head">
         <div>
           <h2 id="atlas-title">数字纸鸢图鉴</h2>
-          <p>从扎燕图谱、馆藏作品与文献图像中认识北京风筝。</p>
+          <p>图像用于课程学习，出处见各作品详情，授权状态待核。</p>
         </div>
         <div class="workshop-atlas-meta">
           <p id="workshop-total" class="workshop-total"></p>
@@ -65,7 +65,7 @@
         </label>
         <label class="workshop-select"><span class="workshop-sr" id="workshop-tag-label">形制分类</span><select id="workshop-tag" aria-labelledby="workshop-tag-label"><option value="">全部形制</option></select></label>
         <label class="workshop-select"><span class="workshop-sr">资料类型</span><select id="workshop-kind"><option value="">全部类型</option></select></label>
-        <label hidden class="workshop-select workshop-image-filter"><span class="workshop-sr">图像情况</span><select id="workshop-images">
+        <label class="workshop-select workshop-image-filter"><span class="workshop-sr">图像情况</span><select id="workshop-images">
           <option value="">全部图像情况</option>
           <option value="image">含本地图像</option>
           <option value="record">仅资料记录</option>

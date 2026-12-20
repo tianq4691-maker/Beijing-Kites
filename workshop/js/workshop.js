@@ -1,8 +1,4 @@
 function formOf(w){return window.SHAPES.find(s=>values(w,'shapes').includes(s.name))}
-function sample(w){
- const s=formOf(w);
- return s?'<div class="sample"><svg viewBox="0 0 1000 1000" aria-hidden="true"><path d="'+s.path+'"/></svg>'+s.name+' · 形制示意</div>':'';
-}
 function makeLink(w){
  const s=formOf(w);
  return '<a class="workshop-action" href="make/index.html'+(s?'?form='+s.key:'')+'">进入工坊 · '+(s?'试做'+s.name:'动手制鸢')+' →</a>';
@@ -148,10 +144,10 @@ function card(work, field) {
   const credit = [work.creator, dateLabel(work.date)].filter(Boolean).join(" · ");
   const width = Number(work.preview_width);
   const height = Number(work.preview_height);
-  const picture = work.preview ? '<div class="workshop-card-image"><img src="' + escapeHtml(safeUrl(work.preview)) +
+  const picture = work.preview ? '<div class="workshop-card-image"><img data-art="' + escapeHtml(work.preview) +
     '" alt="" loading="lazy" decoding="async"' +
     (width > 0 && height > 0 ? ' width="' + width + '" height="' + height + '"' : '') + '></div>' : "";
-  return '<a class="workshop-card" href="' + workHash(work) + '">' + (picture||sample(work)) +
+  return '<a class="workshop-card" href="' + workHash(work) + '">' + picture +
     '<div class="workshop-card-info"><span class="workshop-kind">' + escapeHtml(heading) +
     '</span><strong>' + escapeHtml(work.title) + '</strong><span class="workshop-maker">' +
     escapeHtml(credit) + '</span>' + (picture ? "" :
@@ -263,7 +259,7 @@ function drawMotifs(selected) {
     (examples.length>1 ? '<a href="' + compareHash(examples[0][0],examples[1][0]) + '">并排对读 ↗</a>' : '') +
     '</div><div class="workshop-motif-grid">' + examples.map(([work,reading]) =>
       '<article class="workshop-motif-case"><a class="workshop-motif-link" href="' + workHash(work) + '">' +
-      (work.preview ? '<span class="workshop-motif-image"><img src="' + escapeHtml(safeUrl(work.preview)) +
+      (work.preview ? '<span class="workshop-motif-image"><img data-art="' + escapeHtml(work.preview) +
         '" loading="lazy" alt=""></span>' : "") + '<strong>' + escapeHtml(work.title) + '</strong></a>' +
       '<div class="workshop-motif-text"><h4>' + escapeHtml(reading.label) + '</h4>' +
       (reading.meaning ? '<p class="workshop-motif-meaning">' + escapeHtml(reading.meaning) + '</p>' : '') +
@@ -291,11 +287,11 @@ function drawComparison(left, right) {
       return '<option value="' + escapeHtml(item.id) + '"' + (item === work ? " selected" : "") + ">" +
         escapeHtml(caption) + "</option>";
     }).join("");
-    const visual = work.image ? '<figure><div class="workshop-compare-image"><img src="' +
-      escapeHtml(safeUrl(work.image)) + '" alt="' + escapeHtml(work.image_alt) + '"></div>' +
+    const visual = work.image ? '<figure><div class="workshop-compare-image"><img data-art="' +
+      escapeHtml(work.image) + '" alt="' + escapeHtml(work.image_alt) + '"></div>' +
       '<figcaption><button type="button" data-compare-zoom aria-pressed="false">放大观察</button></figcaption></figure>' : "";
     return '<article class="workshop-compare-work"><label class="workshop-compare-picker">' + label +
-      '<select data-compare-side="' + (index === 0 ? "left" : "right") + '">' + options + '</select></label>' + (visual||sample(work)) +
+      '<select data-compare-side="' + (index === 0 ? "left" : "right") + '">' + options + '</select></label>' + visual +
       '<div class="workshop-compare-info"><h3>' + escapeHtml(work.title) + '</h3><dl>' +
       information("载体",work.representation || work.kind) + information("作者",work.creator) +
       information("形制",values(work,"shapes").join("、")) + information("纹样",values(work,"motifs").join("、")) +
@@ -332,8 +328,14 @@ function updateImage(point) {
   const holder = detail.querySelector(".workshop-image-holder");
   const image = holder.querySelector("img");
   const existingPoints = holder.querySelectorAll("[data-point]");
-  const url = safeUrl(selected.url);
-  if (image.src !== url) image.src = url;
+  const open=detail.querySelector(".workshop-image-open");
+  if(image.dataset.key!==selected.url){
+    image.removeAttribute("src");open.removeAttribute("href");
+    image.dataset.key=selected.url;
+    artURL(selected.url).then(url=>{
+      if(image.dataset.key===selected.url){image.src=url;open.href=url;}
+    }).catch(()=>{if(image.dataset.key===selected.url){image.alt="图片加载失败，请重新打开作品";delete image.dataset.key;}});
+  }
   image.alt = selected.primary ? view.work.image_alt : selected.label + " · " + view.work.title;
   holder.classList.toggle("zoomed", view.zoom !== 1);
   holder.dataset.zoom = view.zoom;
@@ -351,7 +353,7 @@ function updateImage(point) {
   }
   detail.querySelector(".workshop-image-caption").textContent =
     [selected.label, selected.source, selected.locator].filter(Boolean).join(" · ");
-  detail.querySelector(".workshop-image-open").href = url;
+  
   detail.querySelectorAll("[data-media]").forEach(button => {
     button.setAttribute("aria-pressed", String(Number(button.dataset.media) === view.index));
   });
@@ -438,7 +440,7 @@ function showWork(work, viewName="") {
     '<div class="workshop-detail-meta"><p class="workshop-representation">' +
     escapeHtml(work.representation || work.kind) + '</p><h2 id="workshop-detail-title">' + escapeHtml(work.title) +
     '</h2>' +
-    '<p class="workshop-description">' + escapeHtml(work.description) + '</p>' + sample(work) + makeLink(work) +
+    '<p class="workshop-description">' + escapeHtml(work.description) + '</p>' + (!work.image && work.documents[0]?.url ? '<a target="_blank" rel="noopener" href="'+escapeHtml(safeUrl(work.documents[0].url))+'">前往中国美术馆查看作品 ↗</a><br>' : '') + makeLink(work) +
     transcriptPanel(work,pageIndex,openPage) + interpretationPanel(work,imageView ? points : []) + '<dl>' +
     information(work.creator_role || "作者", work.creator, work.creator && artisanHash(work.creator)) +
     information("形制", values(work, "shapes").join("、")) +
@@ -572,7 +574,7 @@ function load() {
       references = result.references || [];
       ready = true;
       const withImages = works.filter(work => work.image).length;
-      total.innerHTML = "<strong>" + works.length + "</strong> 条作品资料 · " + "形制示意仅供参考";
+      total.innerHTML = "<strong>" + works.length + "</strong> 条作品资料 · " + withImages + " 件有图像";
       referenceLink.hidden = !references.length;
       referenceLink.textContent = "参考资料 " + references.length + " 份";
       route(false);
@@ -580,7 +582,7 @@ function load() {
     .catch(() => {
       ready = false;
       count.textContent = "展品读取失败";
-      entries.innerHTML = empty("暂时无法读取图鉴", "请确认展馆服务已启动。", "retry", "重试");
+      entries.innerHTML = empty("暂时无法读取图鉴", "请检查网络后重试。", "retry", "重试");
     });
 }
 

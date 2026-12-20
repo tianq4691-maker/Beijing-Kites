@@ -72,7 +72,7 @@
           self.images[m.id] = img;
           if (--pending === 0 && !done) { done = true; self._loaded = true; resolve(); }
         };
-        img.src = m.file;
+        artURL(m.file).then(url=>{m.file=url;img.src=url}).catch(()=>img.onerror());
       });
     });
   };
