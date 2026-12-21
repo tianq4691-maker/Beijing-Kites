@@ -9,7 +9,7 @@
   
   <link rel="stylesheet" href="css/workshop.css?v=10">
   <script src="make/data/shapes.js" defer></script><script src="images.js" defer></script><script src="js/workshop.js?v=10" defer></script>
-<link rel="stylesheet" href="../workshop/nav.css"><link rel="stylesheet" href="../shared/courtyard.css"></head>
+<link rel="stylesheet" href="../workshop/nav.css"><link rel="stylesheet" href="../shared/courtyard.css"><link rel="stylesheet" href="../shared/trail.css"></head>
 <body class="workshop-local" data-page="workshop"><style>
 #windwait{position:fixed;z-index:2147483646;pointer-events:none;bottom:13%;left:50%;transform:translateX(-50%);padding:8px 18px;align-items:center;gap:10px;color:#fff7de;background:#1e3034;font:14px serif;letter-spacing:3px;border-radius:32px;opacity:0}
 #windwait:not([hidden]){display:flex;animation:arrive .18s .28s forwards}
@@ -33,7 +33,7 @@ document.addEventListener('click',e=>{
 </script>
 
   
-  <script src="../shared/site.js?v=11"></script>
+  <script src="../shared/journey.js?v=14"></script>
 <main class="workshop" data-endpoint="exhibit.json?v=8">
     <section id="workshop" class="workshop-hero" aria-labelledby="workshop-title">
       <div class="workshop-setting">
@@ -47,7 +47,7 @@ document.addEventListener('click',e=>{
         <div class="workshop-intro-label">北京纸鸢工坊</div>
         <h1 id="workshop-title">纸上万象</h1>
         <p>一架竹骨，一面丹青。<br>从老北京的风筝工坊，读懂纸鸢的形与意。</p>
-        <a class="workshop-action" href="#atlas/shape">浏览图鉴 ↓</a> <a class="workshop-action craft" href="make/index.html">动手制鸢 →</a>
+        <a class="workshop-action" href="#atlas/shape">浏览图鉴</a> <a class="workshop-action craft" href="make/index.html">动手制鸢</a>
       </div>
     </section>
 
@@ -122,16 +122,16 @@ document.addEventListener('click',e=>{
     <section id="studio" class="workshop-reserved workshop-width" aria-labelledby="studio-title" hidden>
       <h2 id="studio-title">互动数字工坊</h2>
       <p>制作台筹备中。先到结构图鉴认识风筝的骨架分类。</p>
-      <a class="workshop-action" href="#atlas/structure">查看结构图鉴 <span aria-hidden="true">→</span></a>
+      <a class="workshop-action" href="#atlas/structure">查看结构图鉴 <span aria-hidden="true"></span></a>
     </section>
     <section id="community" class="workshop-reserved workshop-width" aria-labelledby="community-title" hidden>
       <h2 id="community-title">百鸢共赏</h2>
       <p>创作展区筹备中。北京纸鸢展品可在数字纸鸢图鉴浏览。</p>
-      <a class="workshop-action" href="#atlas/shape">返回数字纸鸢图鉴 <span aria-hidden="true">→</span></a>
+      <a class="workshop-action" href="#atlas/shape">返回数字纸鸢图鉴 <span aria-hidden="true"></span></a>
     </section>
     <dialog id="workshop-detail" class="workshop-dialog" aria-labelledby="workshop-detail-title">
       <div id="workshop-detail-content"></div>
     </dialog>
-  </main>
+  <aside class="passage"><a href="make/index.html"><small>从图鉴里选好喜欢的形制了吗？试着亲手配一幅纹样。</small><strong>动手制鸢</strong></a></aside><aside class="passage"><a href="../collection/index.html"><small>回看一路收集的地点、人物和作品。</small><strong>鸢忆拾珍 · 打开记忆卡册</strong></a></aside></main>
 </body>
 </html>

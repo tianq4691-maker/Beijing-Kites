@@ -1,6 +1,6 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preload" as="image" href="home/scene074.webp"><link rel="preload" href="shared/song.woff" as="font" type="font/woff" crossorigin><script defer src="shared/courtyard.js"></script><title>京华鸢图 · 北京纸鸢</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preload" as="image" href="home/scene074.webp"><link rel="preload" href="shared/song.woff" as="font" type="font/woff" crossorigin><script defer src="shared/scenes.js"></script><title>京华鸢图 · 北京纸鸢</title>
 <link rel="stylesheet" href="shared/nav.css?v=11"><link rel="stylesheet" href="home/css/home.css">
-<script defer src="shared/site.js?v=11"></script><script defer src="home/data/places.js"></script><script defer src="home/js/routes.js"></script><script defer src="home/js/home.js"></script><link rel="stylesheet" href="shared/courtyard.css"></head>
+<script defer src="shared/journey.js?v=14"></script><script defer src="home/data/places.js"></script><script defer src="home/js/routes.js"></script><script defer src="home/js/home.js"></script><link rel="stylesheet" href="shared/courtyard.css"><link rel="stylesheet" href="shared/trail.css"></head>
 <body data-page="home"><style>
 #windwait{position:fixed;z-index:2147483646;pointer-events:none;bottom:13%;left:50%;transform:translateX(-50%);padding:8px 18px;align-items:center;gap:10px;color:#fff7de;background:#1e3034;font:14px serif;letter-spacing:3px;border-radius:32px;opacity:0}
 #windwait:not([hidden]){display:flex;animation:arrive .18s .28s forwards}
@@ -28,16 +28,16 @@ document.addEventListener('click',e=>{
 <a id="plate" href="workshop/index.html#work/AT-P074"><img src="home/scene074.webp" fetchpriority="high" alt="十福燕工坊场景示意，点击查看原图"></a>
 <div class="inscription">
 <div class="eyebrow">北京纸鸢　数字记忆展</div>
-<h1><img src="home/ink.webp" alt="京华鸢图"></h1><div class="entries"><a href="#map">入城寻鸢 <span>⟶</span></a><a href="#flat">平面导览</a></div>
+<h1><img src="home/ink.webp" alt="京华鸢图"></h1><div class="entries"><a href="#map">入城寻鸢</a><a href="#flat">平面导览</a></div><div class="itinerary">寻城　·　读俗　·　访匠　·　制鸢</div>
 </div>
 <div class="colophon">
-<button aria-label="上一幅" data-turn="-1">←</button><span id="folio">01</span><i></i>03<button aria-label="下一幅" data-turn="1">→</button>
-<a id="legend" aria-live="polite" href="workshop/index.html#work/AT-P074">十福燕　·　查看原图 ↗</a><small>AI 场景演绎</small>
+<button aria-label="上一幅" data-turn="-1">上一幅</button><span id="folio">01</span><i></i>03<button aria-label="下一幅" data-turn="1">下一幅</button>
+<a id="legend" aria-live="polite" href="workshop/index.html#work/AT-P074">十福燕　·　查看原图</a><small>AI 场景演绎</small>
 </div>
 </section>
 
 <section id="home-stage" hidden><div class="home-toolbar">
-<a href="#cover">‹ 京华鸢图</a><button onclick="HomeKites.task()">寻鸢任务</button><a href="#flat">平面导览</a><button onclick="HomeKites.info()">图说与出处</button><a href="#garden">大观园</a>
+<a href="#cover">封面</a><a class="trail-go" href="culture/index.html">第二站 · 读京城民俗</a><button onclick="HomeKites.task()">寻鸢任务</button><a href="#flat">平面导览</a><button onclick="HomeKites.info()">图说与出处</button><a href="#garden">大观园</a>
 </div><section id="home-map"><canvas id="home-view"></canvas><canvas id="home-life"></canvas>
 <div id="home-pad" role="group" aria-label="控制游人行走"><button data-dir="up" aria-label="向上走">▲</button><button data-dir="left" aria-label="向左走">◀</button><button id="home-me" onclick="HomeKites.findMe()" title="回到游人身边">找我</button><button data-dir="right" aria-label="向右走">▶</button><button data-dir="down" aria-label="向下走">▼</button></div>
 <div id="home-walkbar"><button id="home-book" onclick="HomeKites.booklet()">游踪簿</button><button id="home-sound" onclick="HomeKites.switchSound()">开声音</button><button id="home-pause" onclick="HomeKites.still()">停街景</button></div>
