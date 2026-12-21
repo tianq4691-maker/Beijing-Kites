@@ -1,0 +1,52 @@
+body.longread .jy{position:fixed!important;inset:0 0 auto;z-index:50;transition:background .35s}
+body.longread .jy.solid{background:#281b13fa!important}
+body.longread:has(.solid) .ambient{background:#36271c!important}
+.longread .home-root{overflow:visible}
+body.longread #home-flat,#chapters>section,.spread{scroll-margin-top:76px}
+body.longread #home-flat{max-width:none;padding:0;height:auto;overflow:visible;background:linear-gradient(110deg,#eee1c9,#fffaf0)}
+.chapter{margin:auto;width:min(1140px,88%);padding:clamp(42px,6vw,94px) 0;font:17px/1.9 "Songti SC","Noto Serif CJK SC",serif}
+.chapter>small{font:15px serif;color:#983b22;letter-spacing:.22em}
+.chapter h2{font:700 clamp(38px,5vw,74px)/1.4 Plate,serif;margin:10px 0 24px}
+.chapter h3{font:600 26px serif;margin:12px 0}
+.years,.locations{display:flex;flex-wrap:wrap;gap:5px 14px}
+#home-flat .years button{min-width:12%;font-size:20px}
+#home-flat .chapter button[aria-pressed=true],.chapter a.openmap{background:#91351f;color:#fff5dd}
+.chapter a.openmap{display:inline-block;padding:9px 22px;margin-top:25px}
+.spread{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:5%;margin:26px 0}
+.mini{text-align:center;background:radial-gradient(ellipse,#fffcf3,#dfcaa6);padding-bottom:16px;border:1px solid #b2986c}
+.mini canvas{width:100%;cursor:grab;touch-action:pan-y}
+.note p{font:16px/1.9 sans-serif}
+.note details{font-size:14px;margin-top:14px;cursor:pointer}
+#customs{background:#fffaf0}
+#customs .stops{width:100%;max-width:none;margin-bottom:24px}
+#customs .stops>div{display:grid;grid-template-columns:1fr 1fr}
+#customs .stops a{display:flex;gap:24px;align-items:center;border-top:1px solid #b5997066;padding:15px 0}
+#customs .stops img{width:84px;height:76px;object-fit:contain}
+#customs h3{font-size:18px;color:#983b22;margin-top:30px}
+#masters{background:#2c1f17;color:#fbeed8}
+#masters small,#masters a:hover{color:#f2bb80}
+.portraits{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin:32px 0;text-align:center}
+.portraits img{display:block;width:100%;aspect-ratio:1.12;object-fit:cover;object-position:center 30%;margin-bottom:14px;transition:transform .5s}
+.portraits a:hover img{transform:translateY(-6px)}
+.portraits strong{display:block;font-size:23px}
+#craft img{object-fit:contain;aspect-ratio:1}
+.chapter>a,.chapter p>a{display:inline-block;border-bottom:1px solid #bc945d;margin-bottom:10px}
+@media(prefers-reduced-motion:no-preference){
+html:has(.longread){scroll-behavior:smooth}
+.shown>.chapter{animation:rise .7s both}
+.shown .portraits{animation:rise .95s both}
+@keyframes rise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
+}
+@media(max-width:900px){
+body.longread #home-flat,#chapters>section,.spread{scroll-margin-top:109px}
+.spread,#customs .stops>div{grid-template-columns:1fr;gap:15px}
+.chapter{font-size:15px}.portraits strong{font-size:17px}
+#masters .portraits{grid-template-columns:1fr;gap:18px;text-align:left}
+#masters .portraits img{float:left;width:36%;margin:0 20px 0 0}
+#masters .portraits strong{margin-top:12px}
+#home-flat .years{gap:3px}#home-flat .years button{flex:1;font-size:16px;padding:7px 3px}
+#home-cover .colophon{gap:4px;flex-wrap:wrap;width:80%;font-size:12px}
+#home-cover .colophon button{width:auto;padding:0 3px;font-size:12px}
+#home-cover .colophon small{bottom:-9px}
+#home-cover #legend{font-size:11px}
+}
