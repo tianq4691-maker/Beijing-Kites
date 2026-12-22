@@ -1,6 +1,14 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preload" as="image" href="./scene074.webp"><link rel="preload" href="../shared/song.woff" as="font" type="font/woff" crossorigin><script defer src="../shared/cycle.js"></script><title>京华鸢图 · 北京纸鸢</title>
 <link rel="stylesheet" href="../shared/nav.css?v=11"><link rel="stylesheet" href="./css/home.css">
-<script defer src="../shared/route15.js"></script><script defer src="./data/places.js"></script><script defer src="./js/routes.js"></script><script defer src="./js/scroll.js"></script><link rel="stylesheet" href="../shared/courtyard.css"><link rel="stylesheet" href="../shared/trail.css"><link rel="stylesheet" href="../shared/scroll.css"><script defer src="../shared/track.js"></script></head>
+<script defer src="../shared/route15.js"></script><script defer src="./data/places.js"></script><script defer src="./js/routes.js"></script><script defer src="./js/scroll.js"></script><link rel="stylesheet" href="../shared/courtyard.css"><link rel="stylesheet" href="../shared/trail.css"><link rel="stylesheet" href="../shared/scroll.css"><script defer src="../shared/track.js"></script><style>
+#home-cover .entries{display:flex;align-items:center;gap:clamp(14px,2vw,32px);flex-wrap:wrap}
+#home-cover .entries a{white-space:nowrap;letter-spacing:.08em}
+#home-cover .entries a:first-child:before{display:none}
+#home-cover .entries a:first-child{display:inline-flex;align-items:center;gap:.45em;padding:0 .85em;min-height:44px;line-height:1.4;background:#f3cf93;color:#301d10;border:1px solid #ffe1af;border-radius:3px;font-size:clamp(15px,1.3vw,21px)}
+#home-cover .entries a:first-child:is(:hover,:focus-visible){background:#ffe7be;color:#231405}
+#home-cover .entries svg{width:1.22em;height:1.22em}
+@media(max-width:480px){#home-cover .entries a:last-child{font-size:14px}}
+</style></head>
 <body data-page="home"><style>
 #windwait{position:fixed;z-index:2147483646;pointer-events:none;bottom:13%;left:50%;transform:translateX(-50%);padding:8px 18px;align-items:center;gap:10px;color:#fff7de;background:#1e3034;font:14px serif;letter-spacing:3px;border-radius:32px;opacity:0}
 #windwait:not([hidden]){display:flex;animation:arrive .18s .28s forwards}
@@ -28,7 +36,7 @@ document.addEventListener('click',e=>{
 <a id="plate" href="../workshop/index.html#work/AT-P074"><img src="./scene074.webp" fetchpriority="high" alt="十福燕工坊场景示意，点击查看原图"></a>
 <div class="inscription">
 <div class="eyebrow">北京纸鸢　数字记忆展</div>
-<h1><img src="./ink.webp" alt="京华鸢图"></h1><div class="entries"><a href="#map">入城寻鸢</a><a href="#flat">时空导览</a></div><div class="itinerary">向下滑动　·　展开四章</div>
+<h1><img src="./ink.webp" alt="京华鸢图"></h1><div class="entries"><a href="#map"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M7 6 2 8v13l7-3 6 3 7-3V5l-4 2M9 14v4m6-4v7"/><path d="M16 6c0 3-4 7-4 7S8 9 8 6a4 4 0 1 1 8 0Z"/><circle cx="12" cy="6" r="1"/></svg>打开互动地图</a><a href="#flat">按年代浏览</a></div><div class="itinerary">向下滑动　·　展开四章</div>
 </div>
 <div class="colophon">
 <button aria-label="上一幅" data-turn="-1">上一幅</button><button id="cycle">暂停</button><span id="folio">01</span><i></i>03<button aria-label="下一幅" data-turn="1">下一幅</button>
