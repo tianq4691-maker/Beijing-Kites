@@ -78,7 +78,34 @@ document.addEventListener('click',e=>{
     </div>
   </div>
 
-</main>
+</main><section id="made" aria-labelledby="made-title">
+<small>纸鸢手工库</small><h2 id="made-title">已制作的风筝</h2>
+<p>这里收藏了大家在工坊完成并选择公开的纸鸢。点开作品可看大图。</p>
+<div id="works" aria-live="polite"></div>
+<button id="moreWorks" hidden>查看更多</button> <button id="refreshWorks">刷新作品</button>　<a href="https://jinghua-kites-4691.tianq4691.chatgpt.site/" target="_blank" rel="noopener">独立展柜与管理</a>
+</section>
+<dialog id="saveKite" aria-labelledby="saveHeading"><h2 id="saveHeading">把它收入纸鸢手工库吗？</h2>
+<img alt="成品预览"><label>公开作品名<input maxlength="24" placeholder="未题名"></label>
+<p>确认后，所有访客都能看到图样和作品名。寄语不会公开，作品由管理员维护。</p>
+<p role="status"></p><button id="yesSave">保存并放飞</button> <button id="noSave">不保存，直接放飞</button> <button id="backMake">继续修改</button></dialog>
+<dialog id="viewMade"><button>关闭</button><img alt=""><h2></h2></dialog>
+<style>
+#made,#saveKite,#viewMade{color:#34291e;background:#fcf8ef;font:16px/1.7 serif;padding:clamp(18px,3vw,44px);border:1px solid #c7b89d;box-sizing:border-box}
+#made{max-width:1260px;width:94%;margin:38px auto 90px}
+#made small,#made a{color:#913622}#made h2,#saveKite h2{margin:.2em 0;font-weight:500}
+#made h2{font-size:32px}
+#works{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px;margin:24px 0}
+#made button,#saveKite button,#viewMade button{padding:10px 14px;cursor:pointer;border:1px solid #b59c7c;background:none;font:inherit;color:inherit;margin:4px 0}
+#works button{border:0;border-bottom:1px solid #cfbea5;overflow-wrap:anywhere;padding:0 0 12px}
+#works img,#saveKite img,#viewMade img{display:block;width:100%;object-fit:contain;height:210px;background:#f2ebdd;margin-bottom:12px}
+#works button:hover img{background:#e8dcc6}
+#saveKite,#viewMade{width:min(94vw,510px);max-height:90dvh;overflow:auto;margin:auto}
+#saveKite::backdrop,#viewMade::backdrop{background:#1e140ec2}
+#saveKite input{display:block;width:100%;font:inherit;border:1px solid #b7a88d;padding:6px;box-sizing:border-box}
+#saveKite #yesSave{background:#93371f;color:white}
+#saveKite button:disabled{opacity:.5}
+#saveKite img{height:22vh}#viewMade{width:min(94vw,800px);overflow-wrap:anywhere}#viewMade img{height:60vh}
+</style>
 
 <!-- 放飞动画 -->
 <div class="workshop-fly" id="wsFly" hidden>
@@ -119,6 +146,6 @@ document.addEventListener('click',e=>{
 
 <script src="js/textures.js?v=orig8"></script>
 <script src="js/studio.js?v=orig8"></script>
-<script src="js/app.js?v=orig8"></script>
+<script src="js/gallery.js"></script><script src="js/app.js?v=gallery19"></script>
 </body>
 </html>

@@ -430,10 +430,10 @@
 
   function donePanel() {
     return '<section class="workshop-sec">' + panelHead('你的纸鸢', '') +
-      '<p class="workshop-formhint-note" style="margin:0 0 12px">卡片已生成。可以下载 PNG 留底，也可以点“放飞纸鸢”，' +
+      '<p class="workshop-formhint-note" style="margin:0 0 12px">卡片已生成。可以下载 PNG 留底，也可以点“完成制作，准备放飞”，' +
       '让它在屏幕上缓缓升空。</p>' +
       '<div style="display:flex;flex-direction:column;gap:8px">' +
-      '<button type="button" class="workshop-btn workshop-btn-main" id="wsFlyBtn" style="width:100%">放飞纸鸢</button>' +
+      '<button type="button" class="workshop-btn workshop-btn-main" id="wsFlyBtn" style="width:100%">完成制作，准备放飞</button>' +
       '<button type="button" class="workshop-btn workshop-btn-ghost" id="wsDownload" style="width:100%">下载 PNG 卡片</button>' +
       '<button type="button" class="workshop-btn workshop-btn-ghost" id="wsAgain" style="width:100%">重新创作</button>' +
       '</div></section>' +
@@ -609,7 +609,7 @@
       }
 
       var fb = e.target.closest('#wsFlyBtn');
-      if (fb) { openFly(); return; }
+      if (fb) { window.confirmKite(studio,state,openFly); return; }
       var dl = e.target.closest('#wsDownload');
       if (dl) { downloadCard(); return; }
       var ag = e.target.closest('#wsAgain');
