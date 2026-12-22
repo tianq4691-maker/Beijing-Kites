@@ -126,3 +126,48 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* 随身舆图 */
+(()=>{
+ const map=new URL('index.html#map',new URL('../',document.currentScript.src));
+ const tag=document.createElement('a');
+ tag.id='jy-pocket-map';
+ tag.href=map.href;tag.target='_blank';tag.rel='noopener';
+ tag.title='打开京华互动地图（新标签页）';
+ tag.setAttribute('aria-label',tag.title);
+ tag.innerHTML='<svg aria-hidden="true" width="25" height="25" viewBox="0 0 26 26" stroke="currentColor" stroke-width="1.45" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M8 7 2 9v14l7-3 7 3 8-3V6l-5 2M9 15v5m7-5v8"/><path d="M17 6c0 3-4 7-4 7S9 9 9 6a4 4 0 1 1 8 0Z"/><circle cx="13" cy="6" r="1" fill="currentColor"/></svg><span>地图</span>';
+ const css=document.createElement('style');
+ css.textContent=`
+ body #jy-pocket-map{position:fixed;z-index:49;right:0;touch-action:none;user-select:none;top:52%;transform:translateY(-50%);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:46px;padding:13px 0 11px;padding-right:env(safe-area-inset-right);width:calc(46px + env(safe-area-inset-right));background:#873621;color:#fff1ce;border:1px solid #deaf76;border-right:0;border-radius:20px 0 0 20px;text-decoration:none;font:16px/1.35 "Songti SC",SimSun,serif;box-shadow:0 3px 14px #361c0c30;transition:width .24s,background .24s}
+ #jy-pocket-map span{writing-mode:vertical-rl;letter-spacing:.2em}
+ #jy-pocket-map svg{display:block;color:#ffdf9e}
+ body #jy-pocket-map[hidden],body:has(#wsFly:not([hidden]),#wsLightbox:not([hidden]),dialog[open]) #jy-pocket-map{display:none}
+ body #jy-pocket-map:focus-visible{outline:3px solid #ce8939;outline-offset:3px}
+ @media(hover:hover){body #jy-pocket-map:hover{width:60px;background:#682713}}
+ @media(max-width:760px){body #jy-pocket-map{width:36px;gap:4px;padding:9px 0 7px;font-size:14px;border-radius:14px 0 0 14px}#jy-pocket-map svg{width:21px;height:21px}body #jy-pocket-map:before{content:"";position:absolute;inset:0 0 0 -8px}}
+ @media(max-height:440px){body #jy-pocket-map{top:56%;padding:7px 0;gap:2px}}
+ @media(prefers-reduced-motion:reduce){body #jy-pocket-map{transition:none}}
+ `;
+ document.head.append(css);
+ function mount(){
+ const cover=document.getElementById('home-cover'),stage=document.getElementById('home-stage');
+ document.body.append(tag);
+ let start=null,dragged=false;
+ tag.draggable=false;
+ tag.addEventListener('pointerdown',e=>{dragged=false;if(e.button!==0)return;start={y:e.clientY,mid:tag.getBoundingClientRect().top+tag.offsetHeight/2};tag.setPointerCapture(e.pointerId)});
+ tag.addEventListener('pointermove',e=>{
+ if(!start||!tag.hasPointerCapture(e.pointerId))return;
+ const dy=e.clientY-start.y;if(!dragged&&Math.abs(dy)<9)return;
+ dragged=true;
+ const half=tag.offsetHeight/2;
+ tag.style.top=Math.min(innerHeight-half-12,Math.max(half+Math.min(115,innerHeight*.22),start.mid+dy))+'px';
+ });
+ tag.addEventListener('lostpointercapture',()=>start=null);
+ tag.addEventListener('click',e=>{if(dragged&&e.detail)e.preventDefault();dragged=false});
+ addEventListener('resize',()=>tag.style.removeProperty('top'));
+ if(!cover)return;
+ function update(){tag.hidden=!!(stage&&!stage.hidden)||cover.getBoundingClientRect().bottom>innerHeight*.55}
+ update();addEventListener('scroll',update,{passive:true});addEventListener('resize',update);addEventListener('pageshow',update);addEventListener('hashchange',()=>requestAnimationFrame(update));
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
