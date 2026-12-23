@@ -28,8 +28,10 @@ cover.querySelectorAll('[data-turn]').forEach(b=>b.onclick=()=>turn(Number(b.dat
 cover.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}});
 
 const toggle=get('cycle');
-let paused=false,visible=true;
+let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,visible=true;
+toggle.textContent=paused?'播放':'暂停';
+label.setAttribute('aria-live','off');
 toggle.onclick=()=>{paused=!paused;toggle.textContent=paused?'播放':'暂停'};
-setInterval(()=>{if(!paused&&visible&&!document.hidden&&!cover.hidden&&index===current&&document.activeElement!==a&&document.activeElement!==label)turn(1,true)},6000);
+setInterval(()=>{if(!paused&&visible&&!(matchMedia('(hover:hover)').matches&&label.matches(':hover'))&&!document.hidden&&!cover.hidden&&index===current&&document.activeElement!==a&&document.activeElement!==label)turn(1,true)},6000);
 new IntersectionObserver(([e])=>visible=e.isIntersecting).observe(cover);
 })();

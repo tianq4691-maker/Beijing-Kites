@@ -53,7 +53,13 @@ body button.jy-star:hover,body #personal button:hover{border-color:#923f29;box-s
 #personal select,#personal input{max-width:100%}#personal summary{cursor:pointer}
 #personal .jp-start a{display:inline-block;color:#863d27;margin-right:20px;padding:8px 0}
 #personal .jp-empty{padding:30px 0;font-size:20px}
-#personal input{cursor:text}
+body #personal input{cursor:text}
+#jp-books,#jp-filter,.jp-card>div{display:flex;gap:8px;flex-wrap:wrap}
+#jp-filter{margin-bottom:14px}
+body #personal :is(input,select,button){min-height:44px;box-sizing:border-box;font-size:16px}
+body #personal select{min-width:0}
+body #personal :focus-visible,.jy :focus-visible,button.jy-star:focus-visible{outline:3px solid #bc7839;outline-offset:3px}
+@media(max-width:600px){#jp-books select,#personal input{width:100%}#personal .jp-card{padding-right:36px}}
 `;document.head.append(style);
 function entry(k,title,url){
  const u=new URL(url,location.href);if(u.pathname===base.pathname||u.pathname===base.pathname+'home/index.html')u.pathname=base.pathname+'index.html';if(u.searchParams.has('v'))u.searchParams.delete('v');
@@ -106,6 +112,14 @@ function render(){
  }
  act($('#jp-books'),'新建收藏册',()=>edit(true));act($('#jp-books'),'改名',()=>edit(false));
  $('#jp-tip').textContent=unavailable?'当前浏览器未允许读取本机收藏。':'仅保存在此浏览器。共用设备时，请先切换或新建自己的收藏册。各册可相互切换，不设密码。';
+ if(all.length)act($('#jp-books'),'下载收藏与笔记',()=>{
+ const doc=document.implementation.createHTMLDocument(profile.name);
+ const charset=doc.createElement('meta');charset.charset='utf-8';charset.setAttribute('charset','utf-8');doc.head.prepend(charset);
+ add(doc.head,'style','body{max-width:44em;margin:6% auto;padding:0 5%;font:18px/1.8 serif;color:#36271c;background:#fffaf0}a{color:#154f49}p{white-space:pre-wrap;overflow-wrap:anywhere}article{border-top:1px solid #ccb99a;padding:1em 0}');
+ add(doc.body,'h1',profile.name);add(doc.body,'p','北京纸鸢 · 鸢忆拾珍　共 '+all.length+' 件 · 联网可回访原文');
+ for(const x of all){const row=add(doc.body,'article','');add(row,'small',names[x.k]+' · '+new Date(x.time).toLocaleDateString('zh-CN'));add(add(row,'h2',''),'a',x.title).href=new URL(x.href,base).href;if(x.note)add(row,'p',x.note)}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>',doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));a.download='鸢忆拾珍-'+profile.name+'.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ });
  const input=$('#personal input');input.value=search;input.oninput=()=>{search=input.value;draw()};
  for(const k of ['','home','culture','artisan','workshop']){
  const b=act($('#jp-filter'),(names[k]||'全部')+' '+all.filter(x=>!k||x.k===k).length,()=>{filter=k;draw()});b.dataset.kind=k
@@ -114,6 +128,7 @@ function render(){
  const list=$('#jp-list');list.replaceChildren();
  document.querySelectorAll('#jp-filter button').forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.kind)));
  const shown=all.filter(x=>(!filter||x.k===filter)&&(x.title+' '+(x.note||'')).toLowerCase().includes(search.trim().toLowerCase()));
+ if(!shown.length&&all.length){add(list,'p','没有符合条件的收藏。');act(list,'查看全部收藏',()=>{search=filter=input.value='';draw();input.focus()});return}
  if(!shown.length){add(list,'p',all.length?'没有符合条件的收藏。':'还没有收藏。打开下方专题，点「☆ 收藏」留下你喜欢的内容。').className='jp-empty';return}
  const grid=add(list,'div','');grid.className='jp-cards';
  for(const x of shown){

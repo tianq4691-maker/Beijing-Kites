@@ -387,8 +387,11 @@ if(Math.abs(a)>h||Math.abs(b)>v){cx+=(a-Math.max(-h,Math.min(h,a)))/s;cy+=(b-Mat
 let min=63;near=-1;for(let i of ids){let len=proximity(x,y,i);if(len<min){near=i;min=len}}
 if(!auto.length&&dest!==-1){if(proximity(x,y,dest)<66)near=dest;dest=-1}
 }
+let lifeFrame=0;
 function animateLife(now){
-requestAnimationFrame(animateLife);
+lifeFrame=0;
+if(!inMap)return;
+lifeFrame=requestAnimationFrame(animateLife);
 if(!inMap||!ready||now-last<26)return;let dt=Math.min(.048,(now-last)/1000);last=now;
 if(life.width!==view.width||life.height!==view.height){life.width=view.width;life.height=view.height;life.style.width=W+'px';life.style.height=H+'px'}
 life.style.visibility=bare?'hidden':'visible';
@@ -421,7 +424,7 @@ let msg=auto.length?(dest<0?'前往所选位置':'前往 '+data[dest][0])+'　×
 routeMsg.hidden=arriving||!msg;if(routeMsg.textContent!==msg)routeMsg.textContent=msg;
 $('goTips').hidden=arriving||!!msg||now>tipsEnd;
 }
-function prepareLife(){try{visits=new Set(JSON.parse(localStorage.getItem('kiteVisit1')||'[]'))}catch{}syncButtons();try{window.speechSynthesis?.getVoices()}catch{}resetAvatar();tipsEnd=performance.now()+6500;ready=true;requestAnimationFrame(animateLife)}
+function prepareLife(){try{visits=new Set(JSON.parse(localStorage.getItem('kiteVisit1')||'[]'))}catch{}syncButtons();try{window.speechSynthesis?.getVoices()}catch{}resetAvatar();tipsEnd=performance.now()+6500;ready=true;}
 
 const cfg=window.HomeRoutes,root=$('root'),stage=$('stage'),cover=$('cover'),flat=$('flat');
 let inMap=false,flatMode=false,changing=false,selected=-1,flatEra=3;
@@ -488,12 +491,15 @@ function display(){
  let [key,query]=location.hash.slice(1).split('?'),p=new URLSearchParams(query||''),k=p.get('place')||key;
  let i=cfg.keys.indexOf(k),n=codes.indexOf(p.get('era')||key);if(n<0)n=3;
  if(i>=0&&!sets[n].includes(i))n=sets.findIndex(a=>a.includes(i));
- flatMode=key==='flat';inMap=!flatMode&&(i>=0||key==='map'||codes.includes(key));
+ flatMode=key==='flat';inMap=!flatMode&&(i>=0||key==='map'||key==='garden'||codes.includes(key));
  stage.hidden=!inMap;cover.hidden=inMap;flat.hidden=inMap;
  document.getElementById('chapters').hidden=inMap;
  document.body.classList.toggle('longread',!inMap);
  sizeHome();
+ if(key==='garden')n=4;
  if(inMap)window.scrollTo(0,0);
+ if(inMap&&!lifeFrame)lifeFrame=requestAnimationFrame(animateLife);
+ if(!inMap&&lifeFrame){cancelAnimationFrame(lifeFrame);lifeFrame=0}
  if(!inMap&&(!flat.children.length||flatMode&&query))flatPage(n,i);
  if(!inMap&&key){const dest=key==='flat'?flat:key==='cover'?cover:document.getElementById(key);if(dest)requestAnimationFrame(()=>dest.scrollIntoView())}
  
@@ -502,7 +508,7 @@ function display(){
   restore();if(i>=0)show(i)
  }else document.title='京华鸢图 · 北京纸鸢';
  if(key==='garden'){
- stage.hidden=false;cover.hidden=true;inMap=true;sizeHome();switchTo(4,true);if(!ready)prepareLife();
+ 
  openPanel('<small>当代 · 延伸阅读</small><h2>大观园</h2><p>从大观园里的纸鸢活动出发，循着曹雪芹与风筝的故事，认识今天传习这门手艺的人。</p><a class="home-cta" href="'+window.Jingyuan.link('artisan','kong')+'">走访孔令民 →</a>');
  window.Jingyuan.star(panel,'home','大观园','#garden','地点');
 }
