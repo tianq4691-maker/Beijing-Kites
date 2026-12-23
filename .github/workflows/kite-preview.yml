@@ -1,0 +1,36 @@
+name: Refresh public kite previews
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/kite-preview.yml']
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare public gallery
+        run: |
+          python3 - <<'PY'
+          import json,re,base64,urllib.request,pathlib,concurrent.futures
+          def get(path):
+              with urllib.request.urlopen('https://jinghua-kites-4691.tianq4691.chatgpt.site/'+path,timeout=18) as r:
+                  return r.read(2000000)
+          def public(x):
+              uid=x['id']
+              assert re.fullmatch('[a-f0-9-]{36}',uid)
+              raw=get('/image/'+uid)
+              assert raw[:4]==b'RIFF' and raw[8:12]==b'WEBP' and len(raw)<=350000
+              return dict(id=uid,title=x['title'][:24],src='data:image/webp;base64,'+base64.b64encode(raw).decode())
+          with concurrent.futures.ThreadPoolExecutor(4) as pool:
+              items=list(pool.map(public,json.loads(get('/list'))['items'][:36]))
+          pathlib.Path('workshop/make/public-kites.json').write_text(json.dumps(items,ensure_ascii=False))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add workshop/make/public-kites.json
+          git diff --cached --quiet || (git commit -m '刷新公开纸鸢预览' && git push)
