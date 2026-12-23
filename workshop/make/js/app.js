@@ -6,8 +6,13 @@
   'use strict';
 
   var SHAPES = window.SHAPES || [];
-  var MOTIFS_ALL = (window.MOTIFS && window.MOTIFS.motifs) || [];
-  var MANUAL = (window.MOTIFS && window.MOTIFS.manual) || [];
+  var MOTIF_DATA = window.MOTIFS || {};
+  var MOTIFS_ALL = MOTIF_DATA.motifs || [];
+  var SETS = MOTIF_DATA.sets || [];
+  var MOTIF_BY_ID = {};
+  MOTIFS_ALL.forEach(function (m) { MOTIF_BY_ID[m.id] = m; });
+  var SET_BY_ID = {};
+  SETS.forEach(function (s) { SET_BY_ID[s.id] = s; });
   var REFS = window.REFS || [];
   var TEX = window.WorkshopTextures;
 
@@ -19,15 +24,26 @@
     { n: 5, hint: '第五步 · 收下这张卡片，或让它飞一次', next: '' }
   ];
 
-  var CATS = [
-    { key: 'all', name: '全部' },
-    { key: 'head', name: '燕首' },
-    { key: 'flower', name: '花卉' },
-    { key: 'cloud', name: '卷云' },
-    { key: 'animal', name: '虫鸟' },
-    { key: 'band', name: '腰彩' },
-    { key: 'tail', name: '燕尾' }
+  /* 部位大类与画样题材都由 data/motifs.json 的 meta 给出；
+     下面两段是保险：数据缺失时不至于把左栏打空。 */
+  var CATS = (MOTIF_DATA.meta && MOTIF_DATA.meta.cats) || [
+    { key: 'all', name: '全部' }, { key: 'head', name: '燕首' }, { key: 'wing', name: '翼肩' },
+    { key: 'chest', name: '胸腹' }, { key: 'tail', name: '尾羽' }, { key: 'band', name: '纹带' },
+    { key: 'flora', name: '花鸟' }, { key: 'cloud', name: '卷祥' }
   ];
+  /* 题材（画样主题）按出现先后聚合：四世同堂、万福流云…… */
+  var SUBJECTS = [];
+  (function () {
+    var seen = {};
+    SETS.forEach(function (st) {
+      if (!seen[st.subject]) {
+        seen[st.subject] = { name: st.subject, setIds: [], count: 0, tone: st.tone };
+        SUBJECTS.push(seen[st.subject]);
+      }
+      seen[st.subject].setIds.push(st.id);
+      seen[st.subject].count += st.count;
+    });
+  })();
 
   var WISHES = [
     '愿春风借力，纸鸢上青云。',
@@ -50,6 +66,9 @@
     wish: '',
     seal: '鸢',
     cat: 'all',
+    pickMode: 'set',      /* 绘燕纹左栏：'set' 按画样取 | 'part' 按部位挑 */
+    subject: '',          /* 当前题材 */
+    setId: '',            /* 当前套系 */
     tool: 'select',
     lastColor: '#A42E1C'
   };
@@ -107,9 +126,8 @@
     studio.preload().then(function () {
       els.loading.hidden = true;
       if (SHAPES.length) {
-        var initial=SHAPES.find(x=>x.key===new URLSearchParams(location.search).get('form'))||SHAPES[0];
-        studio.setShape(initial.key, true);
-        state.shape = initial.key;
+        studio.setShape(SHAPES[0].key, true);
+        state.shape = SHAPES[0].key;
       }
       studio.setSize();
       renderAll();
@@ -176,7 +194,7 @@
     } else if (state.step === 2) {
       els.caption.innerHTML = '点击左侧材质，纸面会立刻糊进轮廓里；纹理只留在燕身内。';
     } else if (state.step === 3) {
-      els.caption.innerHTML = '点左侧纹样加入画布，拖动、缩放、旋转都可；也可用右侧画笔自己画。所有笔迹不会出界。';
+      els.caption.innerHTML = '左侧纹样取自七十五支传世纸鸢的图版：按画样取可整套铺上，按部位挑可单件落位；落下后能拖动、缩放、旋转，也可用右侧画笔自己画。';
     } else if (state.step === 4) {
       els.caption.innerHTML = '这一步在右侧填写。写完点“下一步”就成了。';
     } else {
@@ -191,19 +209,18 @@
       // 只留六张形制卡，不加“形制六种 / 6 类图版”这类说明小字
       html += '<section class="workshop-sec">' + formList() + '</section>';
     } else if (state.step === 2) {
-      html += panel('纸面材质', '八种', materialList());
-      html += '<section class="workshop-sec">' + panelHead('选纸小记', '') +
-        '<p class="workshop-formhint-note" style="margin:0">扎燕多糊高丽纸或绢：生宣吸水，笔痕发毛；绢面经纬可见，色沉在底下。纹理只在燕身内。</p></section>';
+      html += panel('纸面材质', '', materialList());
     } else if (state.step === 3) {
-      html += '<section class="workshop-sec">' + panelHead('传统纹样', MOTIFS_ALL.length + ' 枚') +
-        '<div class="workshop-motifbar" id="wsCats">' +
-        CATS.map(function (c) {
-          return '<button type="button" class="workshop-chip" data-cat="' + c.key + '" aria-pressed="' +
-            (state.cat === c.key) + '">' + c.name + '</button>';
-        }).join('') + '</div>' +
-        '<div class="workshop-motifs" id="wsMotifGrid">' + motifGrid() + '</div></section>';
+      html += '<section class="workshop-sec workshop-lib">' +
+        panelHead('传统纹样', '') +
+        '<div class="workshop-picktabs" role="tablist" aria-label="取纹方式">' +
+        '<button type="button" role="tab" class="workshop-picktab" data-pick="set" aria-selected="' + (state.pickMode === 'set') + '">按画样取</button>' +
+        '<button type="button" role="tab" class="workshop-picktab" data-pick="part" aria-selected="' + (state.pickMode === 'part') + '">按部位挑</button>' +
+        '</div>' +
+        '<div class="workshop-pickbody" id="wsPickBody">' + (state.pickMode === 'set' ? setPicker() : partPicker()) + '</div>' +
+        '</section>';
       html += '<section class="workshop-sec">' + panelHead('创作参考', '') +
-        '<div class="workshop-refs" id="wsRefs">' + refGrid(3) + '</div><small>点图浏览全部 75 张参考图 · 课程学习使用，授权待核</small><a class="workshop-jylink" target="_blank" rel="noopener" href="../index.html#motifs">查阅纹样题解 ↗</a></section>';
+        '<div class="workshop-refs" id="wsRefs">' + refGrid(3) + '</div></section>';
     } else if (state.step === 4) {
       html += panel('形制与纸', '当前', smallSummary());
       html += '<section class="workshop-sec">' + panelHead('可选形制', '换形会清空画面') +
@@ -212,7 +229,7 @@
       html += panel('作品信息', '', smallSummary());
       html += '<section class="workshop-sec">' + panelHead('创作说明', '') +
         '<p class="workshop-formhint-note" style="margin:0">这只燕的形制来自《曹雪芹扎燕风筝图谱考工志》的图版，' +
-        '纹样取自图版，由你拼配，笔迹出自你手。它属于“用户创作”，与原作区分标注。</p></section>';
+        '纹样从原图裁出后重新拼配，笔迹出自你手。它属于“用户创作”，与原作区分标注。</p></section>';
     }
     els.left.innerHTML = html;
     bindLeft();
@@ -248,16 +265,85 @@
     }).join('') + '</div>';
   }
 
-  function motifGrid() {
-    var list = MOTIFS_ALL.filter(function (m) {
-      return state.cat === 'all' || m.cat === state.cat;
-    });
-    if (!list.length) return '<p class="workshop-layers-empty">这一栏还没有可用的纹样。</p>';
-    return list.map(function (m) {
-      return '<button type="button" class="workshop-motif" data-motif="' + m.id + '" title="' + m.note + '">' +
-        '<img src="' + m.file + '" alt="' + m.name + '" loading="lazy">' +
-        '<b>' + m.name + '</b></button>';
-    }).join('');
+  /* ---------------- 取纹组件 ----------------
+     两种取法：
+     「按画样取」先挑题材（四世同堂、万福流云…），再挑套（第几式 · 形制），
+        看上原作图版，可整件取用，也可整套铺上；
+     「按部位挑」按燕首 / 翼肩 / 胸腹 / 尾羽 / 纹带 / 花鸟 / 卷祥 过滤，
+        跨套搜件，点一件就直接落在它在燕身上的部位。 */
+  function motifCard(m, withSeries) {
+    var title = m.name + ' · 《' + m.subject + '》' + m.form + ' · 第 ' + m.slot + ' 件';
+    return '<button type="button" class="workshop-motif" data-motif="' + m.id + '" title="' + esc(title) + '">' +
+      '<img data-art="' + m.thumb + '" alt="' + esc(m.name) + '" loading="lazy" draggable="false">' +
+      '<b>' + esc(m.name) + '</b>' +
+      (withSeries ? '<em>' + esc(m.series) + '</em>' : '') +
+      '</button>';
+  }
+  function motifCardList(ids, withSeries) {
+    if (!ids.length) return '<p class="workshop-layers-empty">这一栏还没有可用的纹样。</p>';
+    return ids.map(function (id) { var m = MOTIF_BY_ID[id]; return m ? motifCard(m, withSeries) : ''; }).join('');
+  }
+  function partList() {
+    return MOTIFS_ALL.filter(function (m) { return state.cat === 'all' || m.cat === state.cat; })
+      .map(function (m) { return m.id; });
+  }
+  function partPicker() {
+    var ids = partList();
+    return '<div class="workshop-motifbar" id="wsCats" role="tablist" aria-label="部位">' +
+      CATS.map(function (c) {
+        return '<button type="button" class="workshop-chip" data-cat="' + c.key + '" aria-pressed="' +
+          (state.cat === c.key) + '">' + c.name + '</button>';
+      }).join('') + '</div>' +
+      '<p class="workshop-partcount" id="wsPartCount">此部 ' + ids.length + ' 件 · 点一件就落在它的部位上</p>' +
+      '<div class="workshop-motifs" id="wsMotifGrid">' + motifCardList(ids, true) + '</div>';
+  }
+  function ensureSetState() {
+    if (!SETS.length) return null;
+    var cur = SET_BY_ID[state.setId];
+    if (!cur) {
+      var subj = SUBJECTS.filter(function (x) { return x.name === state.subject; })[0];
+      cur = subj ? SET_BY_ID[subj.setIds[0]] : SETS[0];
+    }
+    if (!cur) return null;
+    state.setId = cur.id;
+    state.subject = cur.subject;
+    return cur;
+  }
+  function setPicker() {
+    var cur = ensureSetState();
+    if (!cur) return '<p class="workshop-layers-empty">纹样库还没有载入。</p>';
+    var subj = SUBJECTS.filter(function (x) { return x.name === cur.subject; })[0] || { setIds: [cur.id] };
+    var ref = cur.ref ? REFS.filter(function (r) { return r.id === cur.ref; })[0] : null;
+    var html = '';
+    /* 题材 25 个，横排芯片放不下又会把后几个藏进滚动条里，改用下拉，
+       25 个题材一眼可选，选完下面只排这一题材的套（1~8 套）。 */
+    html += '<div class="workshop-subjrow">' +
+      '<label for="wsSubject">题材</label>' +
+      '<div class="workshop-subjsel"><select id="wsSubject" aria-label="画样题材">' +
+      SUBJECTS.map(function (x) {
+        return '<option value="' + esc(x.name) + '"' + (x.name === cur.subject ? ' selected' : '') + '>' +
+          esc(x.name) + '（' + x.setIds.length + ' 套 · ' + x.count + ' 件）</option>';
+      }).join('') + '</select></div></div>';
+    html += '<div class="workshop-sets" id="wsSets" aria-label="画样套系">' +
+      subj.setIds.map(function (id) {
+        var st = SET_BY_ID[id];
+        return '<button type="button" class="workshop-set" data-set="' + st.id + '" aria-pressed="' +
+          (st.id === cur.id) + '"><b>' + esc(st.name) + '</b><small>' + st.form + ' · ' + st.count + ' 件</small></button>';
+      }).join('') + '</div>';
+    html += '<div class="workshop-setview">' +
+      '<div class="workshop-setcard">' +
+      (ref ? '<button type="button" class="workshop-setref" data-ref="' + ref.id + '" title="看原作图版 P' + ref.page + '（' + esc(ref.title) + ' · ' + ref.form + '）">' +
+        '<img data-art="' + ref.file + '" alt="' + esc(ref.title) + ' ' + esc(ref.form) + ' 原作图版" loading="lazy"><span>原图版 P' + ref.page + '</span></button>'
+        : '') +
+      '<div class="workshop-setinfo">' +
+      '<p class="workshop-setname"><b>' + esc(cur.subject) + '</b>' + esc(cur.name.replace(cur.subject, '')) +
+      '<em>' + cur.form + ' · ' + cur.count + ' 件</em></p>' +
+      '<p class="workshop-sethint">点单件取用，会落在它的部位上；也可整套按部位铺满燕身。</p>' +
+      '<button type="button" class="workshop-setall" data-setall="' + cur.id + '">整套铺上</button>' +
+      '</div></div>' +
+      '<div class="workshop-motifs workshop-motifs-set" id="wsMotifGrid">' + motifCardList(cur.pieces, false) + '</div>' +
+      '</div>';
+    return html;
   }
 
   function refGrid(limit) {
@@ -285,20 +371,21 @@
     var html = '';
     if (state.step === 1) {
       html += panel('起手', '',
-        '<p class="workshop-formhint-note" style="margin:0">扎燕分六型，各有体势。' +
-        '点左侧任一形制，画布即刻换成它的空白轮廓；选定之后，纸、纹、笔都长在这副骨架上。</p>');
+        '<p class="workshop-formhint-note" style="margin:0">扎燕有六式，形态各异。' +
+        '点左侧任一形制，画布切换为对应轮廓。</p>');
       html += '<section class="workshop-sec">' + panelHead('形制要点', '') + formNotes() +
         jyLink('artisan:fei', '人物档案', '费保龄 · 扎燕风筝') + '</section>';
     } else if (state.step === 2) {
-      html += panel('糊纸', '', '<p class="workshop-formhint-note" style="margin:0">挑一块纸或绢，' +
-        '纹理与颜色只留在燕身之内，翅膀外仍是干净的白。</p>');
-      html += '<section class="workshop-sec">' + panelHead('纸鸢小记', '') +
-        '<p class="workshop-formhint-note" style="margin:0">档风面要绷平。传统做法是在纸背刷薄浆，沿竹条压边收口；' +
-        '这一步在数字工坊里，就由“轮廓裁剪”替你做。</p></section>';
-      html += '<section class="workshop-sec">' + panelHead('四艺', '') +
-        '<p class="workshop-formhint-note" style="margin:0">《南鹞北鸢考工志》讲风筝的扎、糊、绘、放四艺。' +
-        '五步里，择形制是扎，糊纸面是糊，绘燕纹是绘，成鸢放飞是放；中间“题名寄意”，是替这只燕说一句话。</p></section>';
+      html += panel('纸鸢小记', '', '<p class="workshop-formhint-note" style="margin:0">' +
+        '挡风面须绷平。传统做法是在纸背轻刷薄浆，沿竹条压边收束。</p>');
     } else if (state.step === 3) {
+      /* 选中纹样时，「旋转与缩放」提到右栏最上面——刚点中纹样，
+         旋转滑杆与档位按钮就在眼前，不必再到面板底下翻找；
+         没选中时它退到最下面只留一句提示，工具与颜色仍打头。 */
+      var selM = selectedMotif();
+      var tfSec = '<section class="workshop-sec" id="wsTransformSec">' + panelHead('旋转与缩放', '') +
+        '<div id="wsTransform">' + transformPanel() + '</div></section>';
+      if (selM) html += tfSec;
       html += '<section class="workshop-sec">' + panelHead('绘制工具', '') + toolGrid() + brushRow() + '</section>';
       html += '<section class="workshop-sec">' + panelHead('颜色', '') + colorGrid() + hueRow() + '</section>';
       html += '<section class="workshop-sec">' + panelHead('对称', '') +
@@ -306,6 +393,7 @@
         '<i>左右对称<i2></i2><small>画一笔，另一侧自动镜出</small></i>' +
         '<span class="workshop-toggle-track" aria-hidden="true"></span></button></section>';
       html += '<section class="workshop-sec">' + panelHead('纹样与图层', studio.motifs.length + ' 枚') + layerList() + quickTools() + '</section>';
+      if (!selM) html += tfSec;
     } else if (state.step === 4) {
       html += namingPanel();
     } else {
@@ -321,7 +409,7 @@
      生成目标地址（见 integration.md）；独立开发未加载 ../shared/site.js 时保留
      相对路径回退，接入后无需改页面结构。 */
   function jyLink(target, kicker, label) {
-    return '<a class="workshop-jylink" data-jy-link="' + target + '" href="../artisan/index.html">' +
+    return '<a class="workshop-jylink" data-jy-link="' + target + '" href="../../artisan/index.html">' +
       '<small>' + kicker + '</small><b>' + label + '</b><i>→</i></a>';
   }
   function applyJingyuanLinks(root) {
@@ -386,14 +474,14 @@
 
   function layerList() {
     if (!studio.motifs.length) {
-      return '<p class="workshop-layers-empty">还没有纹样。从左侧点一枚试试，它会落在燕身正中。</p>';
+      return '<p class="workshop-layers-empty">还没有纹样。从左侧取一件试试，它会落在燕身的对应部位上。</p>';
     }
     var list = studio.motifs.slice().reverse();
     return '<div class="workshop-layers">' + list.map(function (m) {
-      var d = MOTIFS_ALL.filter(function (x) { return x.id === m.id; })[0];
+      var d = MOTIF_BY_ID[m.id];
       return '<div class="workshop-layer" data-uid="' + m.uid + '" role="button" tabindex="0" aria-pressed="' +
-        (studio.selected === m.uid) + '">' +
-        '<img src="' + (d ? d.file : '') + '" alt="">' +
+        (studio.selected === m.uid) + '" title="' + (d ? esc('《' + d.subject + '》' + d.form + ' · ' + d.name) : esc(m.name)) + '">' +
+        '<img data-art="' + (d ? d.file : '') + '" alt="">' +
         '<span>' + m.name + '</span>' +
         '<em>' + Math.round(m.scale * 100) + '%</em>' +
         '<button type="button" class="workshop-layer-del" data-del="' + m.uid + '" aria-label="删除 ' + m.name + '">×</button>' +
@@ -408,6 +496,70 @@
       '<button type="button" data-quick="smaller" title="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>缩小</button>' +
       '<button type="button" data-quick="del" title="删除所选"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>删除</button>' +
       '</div>';
+  }
+
+  /* ---------------- 旋转与缩放面板 ----------------
+     画布上的圆柄适合"边看边转"，面板里的滑杆与档位按钮负责转得准：
+     选中一枚纹样后出现，滑杆 -180..180 每度一档，±15° / ±90° 一键转，回正一键归零。 */
+  function normDeg(d) {
+    d = ((d % 360) + 360) % 360;
+    return d > 180 ? d - 360 : d;
+  }
+
+  function selectedMotif() {
+    return studio && studio.selected ? studio.motifByUid(studio.selected) : null;
+  }
+
+  function transformPanel() {
+    var o = selectedMotif();
+    if (!o) {
+      return '<p class="workshop-tf-empty">点画布上的纹样选中它，这里会出现旋转控件；也可直接拖纹样框外围的圆柄旋转。</p>';
+    }
+    var d = MOTIF_BY_ID[o.id];
+    var deg = Math.round(normDeg(o.rot));
+    var pct = Math.round(o.scale * 100);
+    return '<div class="workshop-tf">' +
+      '<div class="workshop-tfhead">' +
+      (d ? '<img data-art="' + d.thumb + '" alt="" draggable="false">' : '') +
+      '<div><b>' + esc(o.name) + '</b><small>' +
+      (d ? '《' + esc(d.subject) + '》' + d.form + ' · 缩放 ' + pct + '%' : '缩放 ' + pct + '%') +
+      '</small></div>' +
+      '</div>' +
+      '<div class="workshop-tfrot">' +
+      '<label for="wsRot">旋转</label>' +
+      '<input type="range" id="wsRot" min="-180" max="180" step="1" value="' + deg + '" aria-label="旋转角度">' +
+      '<output id="wsRotVal" for="wsRot">' + deg + '°</output>' +
+      '</div>' +
+      '<div class="workshop-tfbtns">' +
+      '<button type="button" data-turn="-90" title="逆时针转 90°">↺ 90°</button>' +
+      '<button type="button" data-turn="-15" title="逆时针转 15°">−15°</button>' +
+      '<button type="button" data-turn="15" title="顺时针转 15°">+15°</button>' +
+      '<button type="button" data-turn="90" title="顺时针转 90°">↻ 90°</button>' +
+      '<button type="button" data-turn="reset" title="角度归零">回正</button>' +
+      '</div>' +
+      '<p class="workshop-tfhint">画布上拖圆柄也能转：按住 Shift 每 15° 一档，松手前靠近 0° / 90° 会自动吸正。</p>' +
+      '</div>';
+  }
+
+  /* 拖画布圆柄或用键盘微调时只同步滑杆读数，不整栏重绘（重绘会打断滑杆拖动） */
+  function syncTransform() {
+    var o = selectedMotif();
+    var inp = $('#wsRot', els.right), out = $('#wsRotVal', els.right);
+    if (!o || !inp) return;
+    var deg = Math.round(normDeg(o.rot));
+    if (document.activeElement !== inp) inp.value = deg;
+    if (out) out.textContent = deg + '°';
+  }
+
+  function turnSelected(v) {
+    var o = selectedMotif();
+    if (!o) { toast('先点选一枚纹样'); return; }
+    var pre = studio._snapshot();
+    o.rot = v === 'reset' ? 0 : normDeg(o.rot + (+v));
+    studio.pushHistory(pre);
+    studio.renderMotifs();
+    studio.renderOverlay();
+    studio.onChange();
   }
 
   function namingPanel() {
@@ -440,7 +592,7 @@
       '<section class="workshop-sec">' + panelHead('关于这只燕', '') +
       '<p class="workshop-formhint-note" style="margin:0">形制：' + shapeName() + '。纸面：' + matName() +
       '。纹样 ' + studio.motifs.length + ' 枚，笔迹 ' + studio.strokes.length + ' 笔。' +
-      '形制参考传统图谱，纹样取自图谱；你的笔迹与题名是新的。</p>' +
+      '形制与纹样均取自图版原图，属于传统素材的再组合；你的笔迹与题名是新的。</p>' +
       '<p class="workshop-formhint-note" style="margin:10px 0 0">董邦达为《南鹞北鸢考工志》作序，' +
       '称曹雪芹所绘风筝“以天为纸，将云拟水”。</p>' +
       jyLink('artisan:fei', '人物档案', '费保龄 · 扎燕风筝') + '</section>';
@@ -504,6 +656,15 @@
     if (delegated.left) return;
     delegated.left = true;
 
+    left.addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'wsSubject') {
+        state.subject = e.target.value;
+        state.setId = '';
+        var body = $('#wsPickBody', left);
+        if (body) body.innerHTML = setPicker();
+      }
+    });
+
     left.addEventListener('click', function (e) {
       var f = e.target.closest('[data-shape]');
       if (f) {
@@ -532,19 +693,48 @@
         addMotif(mo.dataset.motif);
         return;
       }
+      var pk = e.target.closest('[data-pick]');
+      if (pk) {
+        var mode = pk.dataset.pick;
+        if (mode === state.pickMode) return;
+        state.pickMode = mode;
+        if (mode === 'set') ensureSetState();
+        var body = $('#wsPickBody', left);
+        if (body) {
+          body.innerHTML = mode === 'set' ? setPicker() : partPicker();
+          $$('[data-pick]', left).forEach(function (b) {
+            b.setAttribute('aria-selected', String(b.dataset.pick === mode));
+          });
+          body.scrollTop = 0;
+        }
+        return;
+      }
+      var sb = e.target.closest('[data-set]');
+      if (sb) {
+        var st = SET_BY_ID[sb.dataset.set];
+        if (!st) return;
+        state.setId = st.id;
+        state.subject = st.subject;
+        var body3 = $('#wsPickBody', left);
+        if (body3) body3.innerHTML = setPicker();
+        return;
+      }
+      var sa = e.target.closest('[data-setall]');
+      if (sa) { applySet(sa.dataset.setall); return; }
       var c = e.target.closest('[data-cat]');
       if (c) {
         var cat = c.dataset.cat;
         if (cat === state.cat) return;
         state.cat = cat;
         /* 只换纹样格与分类高亮，避免整栏重建把「创作参考」的图重新拉一遍 */
+        var ids = partList();
         var grid = $('#wsMotifGrid', left);
-        if (grid) grid.innerHTML = motifGrid();
+        if (grid) grid.innerHTML = motifCardList(ids, true);
         $$('[data-cat]', left).forEach(function (b) {
           b.setAttribute('aria-pressed', String(b.dataset.cat === cat));
         });
-        var ph = $('.workshop-ph', left);
-        if (ph && $('small', ph)) $('small', ph).textContent = (grid ? grid.children.length : 0) + ' 枚';
+        var cnt = $('#wsPartCount', left);
+        if (cnt) cnt.textContent = '此部 ' + ids.length + ' 件 · 点一件就落在它的部位上';
         return;
       }
       var r = e.target.closest('[data-ref]');
@@ -560,6 +750,9 @@
     right.addEventListener('click', function (e) {
       var t = e.target.closest('[data-tool]');
       if (t && !t.disabled) { doTool(t.dataset.tool); return; }
+
+      var tb = e.target.closest('[data-turn]');
+      if (tb) { turnSelected(tb.dataset.turn); return; }
 
       var sw = e.target.closest('[data-color]');
       if (sw) { setColor(sw.dataset.color); return; }
@@ -614,6 +807,29 @@
       if (dl) { downloadCard(); return; }
       var ag = e.target.closest('#wsAgain');
       if (ag) { restart(); return; }
+    });
+
+    /* 角度滑杆：拖动期间只改数据不重绘右栏，松手（change）时才记一步撤销 */
+    right.addEventListener('input', function (e) {
+      if (!e.target || e.target.id !== 'wsRot') return;
+      var o = selectedMotif();
+      if (!o) return;
+      if (!studio._rotPre) studio._rotPre = studio._snapshot();
+      o.rot = +e.target.value;
+      var out = $('#wsRotVal', right);
+      if (out) out.textContent = Math.round(o.rot) + '°';
+      studio.renderMotifs();
+      studio.renderOverlay();
+    });
+    right.addEventListener('change', function (e) {
+      if (!e.target || e.target.id !== 'wsRot') return;
+      var o = selectedMotif();
+      if (!o) return;
+      if (studio._rotPre) {
+        studio.pushHistory(studio._rotPre);
+        studio._rotPre = null;
+        studio.onChange();
+      }
     });
 
     bindRightInputs();
@@ -759,41 +975,210 @@
     studio.onChange();
   }
 
+  /* ---------------- 纹样落位 ----------------
+     六型轮廓在 1000 坐标系里横向都占 x 41..960（宽 919），纵向各有起止。
+     所有部位都用「轮廓包围盒的百分比」表示：rx 自左向右、ry 自上而下，
+     同一套落位规则因此能贴住肥燕的宽翼、瘦燕的窄腰与比翼燕的双头。 */
+  var SB_X = 41, SB_W = 919;
+  var SHAPE_BOX = {
+    fei: { y: 79, h: 842 }, shou: { y: 40, h: 919 }, biyi: { y: 177, h: 646 },
+    banshou: { y: 60, h: 879 }, xiao: { y: 71, h: 858 }, chu: { y: 116, h: 768 }
+  };
+  function shapeBox() {
+    var key = studio && studio.shape ? studio.shape.key : 'fei';
+    var b = SHAPE_BOX[key] || SHAPE_BOX.fei;
+    return { x: SB_X, y: b.y, w: SB_W, h: b.h };
+  }
+  function at(box, rx, ry) { return { x: box.x + rx * box.w, y: box.y + ry * box.h }; }
+
+  /* 单件取用时的落位表：部位 → { 左右位置, 宽度占轮廓宽比例 } */
+  var PLACE = {
+    head:        { pos: { '': [0.5, 0.13] }, wf: 0.22 },
+    shoulder:    { pos: { L: [0.265, 0.30], R: [0.735, 0.30], '': [0.5, 0.27] }, wf: 0.30 },
+    wing:        { pos: { L: [0.185, 0.45], R: [0.815, 0.45], '': [0.5, 0.42] }, wf: 0.34 },
+    wingtip:     { pos: { L: [0.12, 0.53], R: [0.88, 0.53], '': [0.5, 0.50] }, wf: 0.23 },
+    chest:       { pos: { L: [0.435, 0.40], R: [0.565, 0.40], '': [0.5, 0.40] }, wf: 0.24 },
+    tail:        { pos: { L: [0.355, 0.715], R: [0.645, 0.715], '': [0.5, 0.74] }, wf: 0.24 },
+    tailfeather: { pos: { L: [0.415, 0.855], R: [0.585, 0.855], '': [0.5, 0.865] }, wf: 0.54 },
+    band:        { pos: { '': [0.5, 0.55] }, wf: 0.44 }
+  };
+  /* 散件（花鸟、卷祥）的落位点：沿燕身空处轮转 */
+  var FLOAT_SPOTS = [
+    [0.50, 0.30, 0.16], [0.30, 0.385, 0.17], [0.70, 0.385, 0.17],
+    [0.64, 0.555, 0.15], [0.36, 0.555, 0.15], [0.50, 0.645, 0.15],
+    [0.24, 0.50, 0.15], [0.76, 0.50, 0.15], [0.50, 0.475, 0.14]
+  ];
+
+  function placeFor(m) {
+    var box = shapeBox(), p, wf;
+    if (m.anchor === 'float') {
+      var n = studio.motifs.filter(function (o) {
+        var d = MOTIF_BY_ID[o.id]; return d && d.anchor === 'float';
+      }).length;
+      var f = FLOAT_SPOTS[n % FLOAT_SPOTS.length];
+      p = at(box, f[0], f[1]); wf = f[2];
+    } else {
+      var rule = PLACE[m.anchor] || PLACE.chest;
+      var key = rule.pos[m.side] ? m.side : '';
+      p = at(box, rule.pos[key][0], rule.pos[key][1]);
+      wf = rule.wf;
+      if (m.anchor === 'head' && /双/.test(m.name)) wf = 0.34;
+    }
+    if (!studio.inShape(p)) p = at(box, 0.5, 0.42);
+    return { x: Math.round(p.x), y: Math.round(p.y), baseW: Math.round(wf * box.w) };
+  }
+
+  /* 整套铺上：按「尾羽 — 尾饰 — 纹带 — 翼肩 — 胸腹 — 燕首 — 散件」的先后入画，
+     同部位多件依次顺延；纹带按各件自身高宽比算出统一宽度，
+     一件到五件都能整整齐齐叠在腰腹这一带里。 */
+  function layoutSet(set) {
+    var box = shapeBox(), W = box.w, H = box.h;
+    var items = set.pieces.map(function (id) { return MOTIF_BY_ID[id]; }).filter(Boolean);
+    var bk = { head: [], shoulder: [], wing: [], wingtip: [], chest: [], band: [], tail: [], tailfeather: [], float: [] };
+    items.forEach(function (m) { (bk[m.anchor] || bk.float).push(m); });
+
+    var out = [];
+    function push(m, rx, ry, wf, mirror) {
+      out.push({
+        id: m.id,
+        x: Math.round(box.x + rx * W), y: Math.round(box.y + ry * H),
+        baseW: Math.round(wf * W), rot: 0, mirror: !!mirror
+      });
+    }
+
+    /* 尾羽（长羽、燕尾）：先铺，铺在底层 */
+    (function () {
+      var L = [], R = [], C = [];
+      bk.tailfeather.forEach(function (m) { if (m.side === 'L') L.push(m); else if (m.side === 'R') R.push(m); else C.push(m); });
+      C.forEach(function (m, i) { push(m, 0.5, 0.875, i ? 0.40 : 0.54); });
+      L.forEach(function (m, i) { push(m, 0.415, 0.845 + i * 0.03, 0.30); });
+      R.forEach(function (m, i) { push(m, 0.585, 0.845 + i * 0.03, 0.30); });
+    })();
+
+    /* 尾饰（尾角、尾部蝠蝶狮鱼） */
+    (function () {
+      var L = [], R = [], C = [];
+      bk.tail.forEach(function (m) { if (m.side === 'L') L.push(m); else if (m.side === 'R') R.push(m); else C.push(m); });
+      C.forEach(function (m, i) { push(m, 0.5, 0.745 + i * 0.06, 0.25); });
+      L.forEach(function (m, i) { push(m, 0.355, 0.715 + i * 0.06, 0.24); });
+      R.forEach(function (m, i) { push(m, 0.645, 0.715 + i * 0.06, 0.24); });
+    })();
+
+    /* 纹带：在腰腹 [0.48H, 0.705H] 区间内按件高自动定宽叠排 */
+    if (bk.band.length) {
+      var bs = bk.band, n = bs.length;
+      var y0 = 0.48 * H, y1 = 0.705 * H, gap = 0.008 * H;
+      var sumR = 0;
+      bs.forEach(function (m) { sumR += (m.h / m.w); });
+      var wBand = (y1 - y0 - gap * (n - 1)) / sumR;
+      wBand = Math.max(0.16 * W, Math.min(0.52 * W, wBand));
+      var cy = y0;
+      bs.forEach(function (m) {
+        var h = wBand * (m.h / m.w);
+        cy += h / 2;
+        push(m, 0.5, cy / H, wBand / W);
+        cy += h / 2 + gap;
+      });
+    }
+
+    /* 翼肩：肩部、翼面、翼端分三层；无左右的翼件镜像补成一对 */
+    function wings(list, lx, ly, wf, level) {
+      if (!list.length) return;
+      var L = [], R = [];
+      list.forEach(function (m) { if (m.side === 'R') R.push(m); else L.push(m); });
+      L.forEach(function (m, i) {
+        var dy = ly + i * (0.30 - level) * 0.22;
+        var w = wf * (i ? 0.86 : 1);
+        push(m, lx, dy, w);
+        if (!m.side) push(m, 1 - lx, dy, w, true);   // 镜像补右
+      });
+      R.forEach(function (m, i) {
+        var dy = ly + i * (0.30 - level) * 0.22;
+        push(m, 1 - lx, dy, wf * (i ? 0.86 : 1));
+      });
+    }
+    wings(bk.shoulder, 0.265, 0.30, 0.30, 0.30);
+    wings(bk.wing, 0.185, 0.455, 0.32, 0.40);
+    wings(bk.wingtip, 0.115, 0.53, 0.22, 0.50);
+
+    /* 胸腹：中件与左右对件 */
+    (function () {
+      var L = [], R = [], C = [];
+      bk.chest.forEach(function (m) { if (m.side === 'L') L.push(m); else if (m.side === 'R') R.push(m); else C.push(m); });
+      C.forEach(function (m, i) { push(m, 0.5, 0.375 + i * 0.085, i ? 0.22 : 0.25); });
+      L.forEach(function (m, i) { push(m, 0.435, 0.395 + i * 0.08, 0.18); });
+      R.forEach(function (m, i) { push(m, 0.565, 0.395 + i * 0.08, 0.18); });
+    })();
+
+    /* 燕首 */
+    bk.head.forEach(function (m, i) {
+      push(m, 0.5, 0.135, /双/.test(m.name) ? 0.34 : 0.22 * (i ? 0.72 : 1));
+    });
+
+    /* 散件（花鸟、卷祥） */
+    bk.float.forEach(function (m, i) {
+      var f = FLOAT_SPOTS[i % FLOAT_SPOTS.length];
+      var jit = i >= FLOAT_SPOTS.length ? 0.035 * Math.floor(i / FLOAT_SPOTS.length) : 0;
+      push(m, f[0] + jit, f[1] + jit, f[2]);
+    });
+
+    return out;
+  }
+
+  function applySet(sid) {
+    var set = SET_BY_ID[sid] || SET_BY_ID[state.setId];
+    if (!set) return;
+    if (studio.motifs.length || studio.strokes.length) {
+      if (!confirm('会清空画面上已有的纹样与笔迹，再把《' + set.name + '》这一套的 ' + set.count + ' 件按部位铺上，继续吗？')) return;
+    }
+    toast('正在铺《' + set.name + '》整套 ' + set.count + ' 件…');
+    studio.ensureImages(set.pieces).then(function (images) {
+      if(images.some(x=>!x)){toast('画样未加载完整，请再试一次');return}
+      if(state.step!==3)return;
+      studio.clearArt();
+      var list = layoutSet(set);
+      studio.addMany(list);
+      state.tool = 'select';
+      studio.tool = 'select';
+      studio.selected = null;
+      studio.renderOverlay();
+      renderRight();
+      markProgress('paint');
+      toast('《' + set.name + '》已按部位铺上' + (list.length > set.count ? '（单翼纹样已补成对）' : '') + '，可逐件拖动调整');
+    });
+  }
+
   function addMotif(id) {
-    var o = studio.addMotif(id);         // 内部已在变更前记录快照
+    var m = MOTIF_BY_ID[id];
+    if (!m) return;
+    var pl = placeFor(m);
+    var o = studio.addMotif(id, { x: pl.x, y: pl.y, baseW: pl.baseW });
     if (!o) return;
-    // 落点：按扎燕常用的几个装饰位轮转（胸、腰、左右翼面），
-    // 而不是全部叠在画布正中——连续加入三枚时能一眼看到三枚。
-    // 若落点落在轮廓外（如瘦燕翼端较窄），退回中轴胸位。
-    var SPOTS = [
-      [500, 372], [636, 470], [366, 470],
-      [636, 330], [366, 330], [500, 512],
-      [500, 300], [700, 400], [300, 400]
-    ];
-    var n = studio.motifs.length - 1;
-    var spot = SPOTS[n % SPOTS.length];
-    if (!studio.inShape({ x: spot[0], y: spot[1] })) spot = [500, 372];
-    o.x = spot[0];
-    o.y = spot[1];
+    studio.ensureImage(id);         // 图像到了会自行重绘
     // 刚放上去时不显示选择框，画面更干净；点一下再出现手柄
     studio.selected = null;
-    studio.renderMotifs();
     studio.renderOverlay();
-    var lay = document.querySelector('[data-uid="' + o.uid + '"]');
-    if (lay) lay.setAttribute('aria-pressed', 'false');
     if (state.tool !== 'brush' && state.tool !== 'eraser') {
       state.tool = 'select';
       studio.tool = 'select';
     }
     renderRight();
     markProgress('paint');
-    toast('已加入「' + o.name + '」，点它一下就能拖动、缩放');
+    toast('已取「' + m.name + '」·《' + m.subject + '》，点它一下能拖动、缩放、旋转');
   }
 
   /* ---------------- 步骤切换 ---------------- */
   function goStep(n, silent) {
     n = Math.max(1, Math.min(5, n));
     if (n === state.step && !silent) return;
+    if(n===5 && studio.motifs.some(o=>!studio.images[o.id])){
+      toast('正在补齐纹样…');
+      const prev=state.step;
+      studio.ensureImages(studio.motifs.map(o=>o.id)).then(images=>{
+        if(images.some(x=>!x))toast('纹样尚未加载完整，请重试');
+        else if(state.step===prev)goStep(n,silent)
+      });return;
+    }
     state.step = n;
     var hash = ['shape', 'paper', 'paint', 'name', 'done'][n - 1];
     if (location.hash !== '#' + hash) {
@@ -995,16 +1380,16 @@
 
   /* ---------------- 回调 ---------------- */
   function onStudioChange(light) {
-    if (light) return;   // 拖动中不重绘面板
-    if (state.step === 3) renderRight();
+    if (state.step !== 3) return;
+    if (light) { syncTransform(); return; }   // 拖动中不重绘面板，只同步角度读数
+    renderRight();
   }
 
   function onMotifSelect(o) {
     if (state.step !== 3) return;
-    // 只更新图层高亮，避免整块重绘抢焦点
-    $$('.workshop-layer', els.right).forEach(function (el) {
-      el.setAttribute('aria-pressed', o && el.dataset.uid === o.uid);
-    });
+    /* 选中／取消选中会改变「旋转与缩放」在右栏的先后位置，
+       所以整栏重绘一次；点选纹样时没有正在编辑的输入框，不担心丢焦点。 */
+    renderRight();
   }
 
   /* ---------------- 小提示 ---------------- */
@@ -1035,6 +1420,8 @@
     goStep: goStep,
     restart: restart,
     addMotif: addMotif,
+    applySet: applySet,
+    layoutSet: layoutSet,
     setShape: function (k) { state.shape = k; studio.setShape(k); renderAll(); },
     setMaterial: function (k) { state.material = k; studio.setMaterial(k); renderLeft(); renderStageTag(); }
   };

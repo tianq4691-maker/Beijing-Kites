@@ -13,6 +13,17 @@
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function uid() { return 'm' + Math.random().toString(36).slice(2, 9); }
 
+  /* 角度归一到 (-180, 180]，避免转几圈后数值越滚越大 */
+  function normDeg(d) {
+    d = ((d % 360) + 360) % 360;
+    return d > 180 ? d - 360 : d;
+  }
+  /* 靠近 0° / ±90° / 180° 三度以内自动吸附，方便把纹样摆正 */
+  function softSnap(deg) {
+    var q = Math.round(deg / 90) * 90;
+    return Math.abs(deg - q) <= 3 ? q : deg;
+  }
+
   function Studio(opts) {
     this.el = opts;
     this.paper = opts.paper;
@@ -47,6 +58,7 @@
     this.future = [];
     this._live = null;
     this._drag = null;
+    this._hoverHandle = null;
 
     this.images = {};
     this._loaded = false;
@@ -62,19 +74,40 @@
   }
 
   /* ---------------- 载入 ---------------- */
+  /* 纹样库按需取图（ensureImage），启动不预载 */
   Studio.prototype.preload = function () {
-    var self = this, pending = this.motifData.length, done = false;
-    if (!pending) { this._loaded = true; return Promise.resolve(); }
-    return new Promise(function (resolve) {
-      self.motifData.forEach(function (m) {
-        var img = new Image();
-        img.onload = img.onerror = function () {
-          self.images[m.id] = img;
-          if (--pending === 0 && !done) { done = true; self._loaded = true; resolve(); }
-        };
-        artURL(m.file).then(url=>{m.file=url;img.src=url}).catch(()=>img.onerror());
-      });
+    this._loaded = true;
+    return Promise.resolve();
+  };
+
+  Studio.prototype.ensureImage = function (id) {
+    var self = this;
+    if (this.images[id]) return Promise.resolve(this.images[id]);
+    if (!this._pending) this._pending = {};
+    if (this._pending[id]) return this._pending[id];
+    var data = this.motifData.filter(function (m) { return m.id === id; })[0];
+    if (!data) return Promise.resolve(null);
+    var p = new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        self.images[id] = img;
+        self._pending[id] = null;
+        self.renderMotifs();
+        resolve(img);
+      };
+      img.onerror = function () {
+        self._pending[id] = null;
+        resolve(null);
+      };
+      window.artURL(data.file).then(url=>img.src=url).catch(()=>img.onerror());
     });
+    this._pending[id] = p;
+    return p;
+  };
+
+  Studio.prototype.ensureImages = function (ids) {
+    var self = this;
+    return Promise.all((ids || []).map(function (id) { return self.ensureImage(id); }));
   };
 
   Studio.prototype.setSize = function () {
@@ -286,14 +319,13 @@
   };
 
   /* ---------------- 纹样 ---------------- */
-  Studio.prototype.addMotif = function (id, extra) {
+  Studio.prototype._makeMotifObj = function (id, extra) {
     var data = this.motifData.filter(function (m) { return m.id === id; })[0];
     if (!data) return null;
-    /* 默认宽度按纹样自身的像素尺寸换算：
-       原图裁出的纹样多在 70~180px，直接统一拉到 190 会把小纹样放大成模糊方块；
-       这里把最长边映射到 150~230 的区间，比例大的给大一点。 */
+    /* 默认宽度按纹样自身的像素尺寸换算（旧纹样库的做法，供未指定位置时兜底）；
+       新纹样库的落位由界面的「落位引擎」按部位给定 baseW。 */
     var longest = Math.max(data.w || 100, data.h || 100);
-    var base = clamp(longest * 1.15, 150, 230);
+    var base = clamp(longest * 0.34, 90, 240);
     var o = {
       uid: uid(),
       id: id,
@@ -308,6 +340,12 @@
     };
     o.baseW = base;
     if (extra) for (var k in extra) o[k] = extra[k];
+    return o;
+  };
+
+  Studio.prototype.addMotif = function (id, extra) {
+    var o = this._makeMotifObj(id, extra);
+    if (!o) return null;
     this.pushHistory();          // 记录加入前的状态
     this.motifs.push(o);
     this.selected = o.uid;
@@ -316,6 +354,23 @@
     this.onChange();
     this.onSelect(o);
     return o;
+  };
+
+  /* 整套铺上：一批纹样只记一次历史、只重绘一次 */
+  Studio.prototype.addMany = function (list) {
+    var self = this, objs = [];
+    (list || []).forEach(function (it) {
+      var o = self._makeMotifObj(it.id, it);
+      if (o) objs.push(o);
+    });
+    if (!objs.length) return [];
+    this.pushHistory();
+    objs.forEach(function (o) { self.motifs.push(o); });
+    this.selected = null;
+    this.renderMotifs();
+    this.renderOverlay();
+    this.onChange();
+    return objs;
   };
 
   Studio.prototype.removeMotif = function (u) {
@@ -509,8 +564,15 @@ ctx.save();
       if (o) {
         var hd = this.handleAt(pt, o);
         if (hd) {
+          this._hoverHandle = hd;
+          this.overlay.style.cursor = hd === 'rotate' ? 'grabbing' : 'nwse-resize';
           this._preDrag = this._snapshot();   // 变换前的状态
-          this._drag = { mode: hd, o: o, start: pt, o0: { x: o.x, y: o.y, scale: o.scale, rot: o.rot } };
+          this._drag = {
+            mode: hd, o: o, start: pt,
+            o0: { x: o.x, y: o.y, scale: o.scale, rot: o.rot },
+            a0: Math.atan2(pt.y - o.y, pt.x - o.x)
+          };
+          this.renderOverlay();
           return;
         }
       }
@@ -552,16 +614,50 @@ ctx.save();
     }
   };
 
-  Studio.prototype.handleAt = function (pt, o) {
+  /* 每 CSS 像素等于多少 1000 空间单位。手柄的视觉大小与命中容差都按屏幕像素算：
+     同一套数值在桌面约 18px、在手机上不至于缩成 5px 的小点捏不住。 */
+  Studio.prototype._u = function () {
+    return VB / Math.max(240, this.size || 700);
+  };
+
+  /* 旋转柄的位置：沿「顶边中点 → 框外」的法线方向放到框外，
+     这样纹样转到任何角度，柄都贴在框外同一个角上，不会转进框里跟缩放柄打架。
+     靠画布边缘时把柄收回画布内，保证始终能抓住。 */
+  Studio.prototype.rotateKnob = function (o) {
     var cs = this.motifCorners(o);
-    var tol = 30;
+    var mx = (cs[0].x + cs[1].x) / 2, my = (cs[0].y + cs[1].y) / 2;
+    var dx = mx - o.x, dy = my - o.y;
+    var d = Math.hypot(dx, dy) || 1;
+    var dist = 46 * this._u();
+    var kx = mx + dx / d * dist, ky = my + dy / d * dist;
+    var pad = 26 * this._u();
+    return { x: clamp(kx, pad, VB - pad), y: clamp(ky, pad, VB - pad), mx: mx, my: my };
+  };
+
+  Studio.prototype.handleAt = function (pt, o) {
+    var u = this._u();
+    /* 先判旋转柄：它离四角很远（离顶边中点 46px），不会与缩放柄混淆 */
+    var k = this.rotateKnob(o);
+    if (Math.hypot(k.x - pt.x, k.y - pt.y) <= 27 * u) return 'rotate';
+    var cs = this.motifCorners(o);
     for (var i = 0; i < 4; i++) {
-      var c = cs[i];
-      if (Math.hypot(c.x - pt.x, c.y - pt.y) < tol) return 'scale';
+      if (Math.hypot(cs[i].x - pt.x, cs[i].y - pt.y) <= 20 * u) return 'scale';
     }
-    var top = { x: (cs[0].x + cs[1].x) / 2, y: (cs[0].y + cs[1].y) / 2 };
-    if (Math.hypot(top.x - pt.x, top.y - pt.y) < tol) return 'rotate';
     return null;
+  };
+
+  Studio.prototype.cursorAt = function (pt) {
+    if (this.tool === 'brush' || this.tool === 'eraser') return '';   // 交给 CSS 的十字光标
+    if (this.tool === 'pick') return 'copy';
+    if (this.selected) {
+      var o = this.motifByUid(this.selected);
+      if (o) {
+        var hd = this.handleAt(pt, o);
+        if (hd === 'rotate') return 'grab';
+        if (hd === 'scale') return 'nwse-resize';
+      }
+    }
+    return this.hitMotif(pt) ? 'move' : 'default';
   };
 
   Studio.prototype.onMove = function (e) {
@@ -579,21 +675,36 @@ ctx.save();
       if (d.mode === 'move') {
         o.x = clamp(d.o0.x + (pt.x - d.start.x), -120, VB + 120);
         o.y = clamp(d.o0.y + (pt.y - d.start.y), -120, VB + 120);
+        this.overlay.style.cursor = 'move';
       } else if (d.mode === 'scale') {
         var c = { x: o.x, y: o.y };
         var r0 = Math.hypot(d.start.x - c.x, d.start.y - c.y) || 1;
         var r1 = Math.hypot(pt.x - c.x, pt.y - c.y);
         o.scale = clamp(d.o0.scale * (r1 / r0), 0.08, 4.2);
+        this.overlay.style.cursor = 'nwse-resize';
       } else if (d.mode === 'rotate') {
-        var a0 = Math.atan2(d.start.y - o.y, d.start.x - o.x);
         var a1 = Math.atan2(pt.y - o.y, pt.x - o.x);
-        o.rot = d.o0.rot + (a1 - a0) * 180 / Math.PI;
-        if (e.shiftKey) o.rot = Math.round(o.rot / 15) * 15;
+        var deg = d.o0.rot + (a1 - d.a0) * 180 / Math.PI;
+        // 按住 Shift 每 15° 一档；否则靠近 0/90/180 三度内自动吸正
+        o.rot = e.shiftKey ? Math.round(deg / 15) * 15 : softSnap(deg);
+        this.overlay.style.cursor = 'grabbing';
       }
       this.renderMotifs();
       this.renderOverlay();
       this.onChange(true);
+      return;
     }
+    /* 没在拖也没在画：更新悬停手柄与光标，让「可以转」这件事看得出来 */
+    var hd0 = null;
+    if (this.selected) {
+      var so = this.motifByUid(this.selected);
+      if (so) hd0 = this.handleAt(pt, so);
+    }
+    if (hd0 !== this._hoverHandle) {
+      this._hoverHandle = hd0;
+      this.renderOverlay();
+    }
+    this.overlay.style.cursor = this.cursorAt(pt);
   };
 
   Studio.prototype._insideRuns = function (points) {
@@ -630,7 +741,11 @@ ctx.save();
       }
     }
     if (this._drag) {
+      var dr = this._drag;
       this._drag = null;
+      // 转完把角度收回 (-180, 180]，滑杆与显示才对得上
+      if (dr.mode === 'rotate') dr.o.rot = normDeg(dr.o.rot);
+      this.overlay.style.cursor = '';
       if (this._preDrag) { this.pushHistory(this._preDrag); this._preDrag = null; }
       this.onChange();
       var o = this.motifByUid(this.selected);
@@ -661,39 +776,59 @@ ctx.save();
   Studio.prototype.onKey = function (e) {
     var o = this.selected ? this.motifByUid(this.selected) : null;
     var step = e.shiftKey ? 20 : 5;
-    var used = true;
-    if (e.key === 'Escape') { this.selected = null; this.renderOverlay(); this.onSelect(null); }
+    var used = true, pre = null, del = false;
+    if (e.key === 'Escape') { this.selected = null; this.renderOverlay(); this.onSelect(null); return; }
     else if (!o) { used = false; }
-    else if (e.key === 'ArrowLeft') o.x -= step;
-    else if (e.key === 'ArrowRight') o.x += step;
-    else if (e.key === 'ArrowUp') o.y -= step;
-    else if (e.key === 'ArrowDown') o.y += step;
-    else if (e.key === '+' || e.key === '=') o.scale = clamp(o.scale * 1.08, 0.08, 4.2);
-    else if (e.key === '-' || e.key === '_') o.scale = clamp(o.scale / 1.08, 0.08, 4.2);
-    else if (e.key === '[') o.rot -= 5;
-    else if (e.key === ']') o.rot += 5;
-    else if (e.key === 'Delete' || e.key === 'Backspace') { this.removeMotif(o.uid); used = true; }
+    else if (e.key === 'ArrowLeft') { pre = this._snapshot(); o.x -= step; }
+    else if (e.key === 'ArrowRight') { pre = this._snapshot(); o.x += step; }
+    else if (e.key === 'ArrowUp') { pre = this._snapshot(); o.y -= step; }
+    else if (e.key === 'ArrowDown') { pre = this._snapshot(); o.y += step; }
+    else if (e.key === '+' || e.key === '=') { pre = this._snapshot(); o.scale = clamp(o.scale * 1.08, 0.08, 4.2); }
+    else if (e.key === '-' || e.key === '_') { pre = this._snapshot(); o.scale = clamp(o.scale / 1.08, 0.08, 4.2); }
+    else if (e.key === '[') { pre = this._snapshot(); o.rot = normDeg(o.rot - 5); }
+    else if (e.key === ']') { pre = this._snapshot(); o.rot = normDeg(o.rot + 5); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { del = true; this.removeMotif(o.uid); }
     else used = false;
 
     if (used) {
       e.preventDefault();
-      this.renderMotifs();
-      this.renderOverlay();
-      this.onChange();
-      if (o && this.motifByUid(o.uid)) this.onSelect(o);
+      if (pre) {
+        this.pushHistory(pre);
+        this.renderMotifs();
+        this.renderOverlay();
+        this.onChange();
+        if (this.motifByUid(o.uid)) this.onSelect(o);
+      }
     }
   };
 
   /* ---------------- 选择框 ---------------- */
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
   Studio.prototype._drawSelection = function (ctx) {
     if (!this.selected) return;
     var o = this.motifByUid(this.selected);
     if (!o) return;
     var cs = this.motifCorners(o);
+    var u = this._u();                        // 1 CSS px 对应的 1000 空间单位
+    var k = this.rotateKnob(o);
+    var hover = this._hoverHandle;
+    var active = this._drag ? this._drag.mode : null;
+    var hot = (hover === 'rotate' || active === 'rotate');
+
     ctx.save();
-    ctx.strokeStyle = 'rgba(164,46,28,.85)';
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([7, 5]);
+    // 虚线框
+    ctx.strokeStyle = 'rgba(164,46,28,.88)';
+    ctx.lineWidth = 1.6 * u;
+    ctx.setLineDash([7 * u, 5 * u]);
     ctx.beginPath();
     ctx.moveTo(cs[0].x, cs[0].y);
     for (var i = 1; i < 4; i++) ctx.lineTo(cs[i].x, cs[i].y);
@@ -702,36 +837,75 @@ ctx.save();
     ctx.setLineDash([]);
 
     // 四角缩放柄
+    var hs = 7 * u;
     cs.forEach(function (c) {
       ctx.beginPath();
-      ctx.rect(c.x - 8, c.y - 8, 16, 16);
-      ctx.fillStyle = '#FFFDF6';
+      ctx.rect(c.x - hs, c.y - hs, hs * 2, hs * 2);
+      ctx.fillStyle = (hover === 'scale' || active === 'scale') ? '#A42E1C' : '#FFFDF6';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(164,46,28,.9)';
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(164,46,28,.92)';
+      ctx.lineWidth = 1.8 * u;
       ctx.stroke();
     });
 
-    // 顶部旋转柄
-    var top = { x: (cs[0].x + cs[1].x) / 2, y: (cs[0].y + cs[1].y) / 2 };
+    // 旋转柄：顶边外法线上的大圆柄，旋转后依旧贴在框外同一个角上
     ctx.beginPath();
-    ctx.moveTo(top.x, top.y);
-    ctx.lineTo(top.x, top.y - 52);
+    ctx.moveTo(k.mx, k.my);
+    ctx.lineTo(k.x, k.y);
     ctx.strokeStyle = 'rgba(164,46,28,.55)';
-    ctx.lineWidth = 1.4;
+    ctx.lineWidth = 1.5 * u;
     ctx.stroke();
+
+    var kr = (active === 'rotate' ? 17 : 15) * u;
     ctx.beginPath();
-    ctx.arc(top.x, top.y - 52, 11, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFDF6';
+    ctx.arc(k.x, k.y, kr, 0, Math.PI * 2);
+    ctx.fillStyle = hot ? '#A42E1C' : '#FFFDF6';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(164,46,28,.9)';
+    ctx.strokeStyle = 'rgba(164,46,28,.92)';
+    ctx.lineWidth = 1.8 * u;
     ctx.stroke();
-    // 旋转箭头
+
+    // 柄里的环形箭头
     ctx.beginPath();
-    ctx.arc(top.x, top.y - 52, 5.4, -0.6, 3.6);
-    ctx.strokeStyle = 'rgba(164,46,28,.8)';
-    ctx.lineWidth = 1.5;
+    ctx.arc(k.x, k.y, 7 * u, -2.35, 1.25);
+    ctx.strokeStyle = hot ? '#FFF6E8' : 'rgba(164,46,28,.86)';
+    ctx.lineWidth = 1.9 * u;
     ctx.stroke();
+    (function () {
+      var a = 1.25, r = 7 * u;
+      var ax = k.x + Math.cos(a) * r, ay = k.y + Math.sin(a) * r;
+      var tx = -Math.sin(a), ty = Math.cos(a);   // 切线方向（顺时针）
+      var nx = Math.cos(a), ny = Math.sin(a);
+      ctx.beginPath();
+      ctx.moveTo(ax + tx * 3.4 * u, ay + ty * 3.4 * u);
+      ctx.lineTo(ax - tx * 2.4 * u + nx * 3 * u, ay - ty * 2.4 * u + ny * 3 * u);
+      ctx.lineTo(ax - tx * 2.4 * u - nx * 3 * u, ay - ty * 2.4 * u - ny * 3 * u);
+      ctx.closePath();
+      ctx.fillStyle = hot ? '#FFF6E8' : 'rgba(164,46,28,.86)';
+      ctx.fill();
+    })();
+
+    // 悬停或旋转中：柄外侧标出当前角度，转多少一眼可见
+    if (hot) {
+      var deg = Math.round(normDeg(o.rot));
+      var label = deg + '°';
+      var fs = 14 * u;
+      ctx.font = '600 ' + fs + 'px "Noto Sans SC","Microsoft YaHei",sans-serif';
+      var tw = ctx.measureText(label).width;
+      var dx = k.x - o.x, dy = k.y - o.y, dl = Math.hypot(dx, dy) || 1;
+      var off = kr + 13 * u;
+      var cx = k.x + dx / dl * off, cy = k.y + dy / dl * off;
+      var padX = 7 * u, bh = fs + 9 * u;
+      var bx = clamp(cx - tw / 2 - padX, 4 * u, VB - tw - padX * 2 - 4 * u);
+      var by = clamp(cy - bh / 2, 4 * u, VB - bh - 4 * u);
+      rr(ctx, bx, by, tw + padX * 2, bh, 4 * u);
+      ctx.fillStyle = 'rgba(17,44,48,.90)';
+      ctx.fill();
+      ctx.fillStyle = '#F6EEDC';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, bx + padX, by + bh / 2 + 0.5 * u);
+    }
     ctx.restore();
   };
 

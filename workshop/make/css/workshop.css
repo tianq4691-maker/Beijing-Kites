@@ -147,6 +147,7 @@ button{font-family:inherit}
   border:1px solid var(--rule-soft);
   border-radius:3px;
   padding:16px 14px;
+  min-width:0;              /* 横向滚动的套系条不能把单栏网格撑宽 */
   min-height:120px;
   /* 桌面端与画布等高，内部滚动；窄屏在断点里放开 */
   max-height:max(340px,var(--bench-h));
@@ -235,7 +236,7 @@ button{font-family:inherit}
 .workshop-chip[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#F3EEDF}
 
 .workshop-motifs{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:7px;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:7px;
   /* 固定 265 = 3 行整（每行 83.5 + 行距 7）；用 vh 比例会切在行中间，
      底部露出半排纹样，看着像没加载完。 */
   max-height:265px;overflow:auto;
@@ -258,14 +259,102 @@ button{font-family:inherit}
   pointer-events:none;
 }
 .workshop-motif b{
-  font:400 10px/1.25 var(--sans);color:var(--ink-3);
+  font:400 10.5px/1.25 var(--sans);color:var(--ink-2);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+.workshop-motif em{
+  font:400 9px/1.1 var(--sans);font-style:normal;color:#9A8B6E;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+  letter-spacing:.02em;
 }
 .workshop-motif::after{
   content:"+";position:absolute;top:2px;right:5px;
   font:400 13px var(--sans);color:var(--gold);opacity:0;transition:opacity .2s;
 }
 .workshop-motif:hover::after{opacity:1}
+
+/* —— 取纹方式页签：按画样取 / 按部位挑 —— */
+.workshop-picktabs{
+  display:grid;grid-template-columns:1fr 1fr;margin-bottom:9px;
+  border:1px solid var(--rule);border-radius:2px;overflow:hidden;background:#FFFDF8;
+}
+.workshop-picktab{
+  appearance:none;border:0;background:transparent;padding:6px 4px;
+  font:400 12px var(--sans);letter-spacing:.08em;color:var(--ink-2);
+  cursor:pointer;transition:background .2s,color .2s;
+}
+.workshop-picktab + .workshop-picktab{border-left:1px solid var(--rule)}
+.workshop-picktab:hover:not([aria-selected="true"]){color:var(--seal)}
+.workshop-picktab[aria-selected="true"]{background:var(--deep);color:#F3EEDF}
+
+/* —— 按画样取：题材下拉 → 套系条 → 原图版与整套铺上 —— */
+.workshop-subjrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.workshop-subjrow label{flex:0 0 auto;font:400 11.5px var(--sans);color:var(--ink-3);letter-spacing:.06em}
+.workshop-subjsel{flex:1;min-width:0;position:relative}
+.workshop-subjsel::after{
+  content:"";position:absolute;right:9px;top:50%;width:6px;height:6px;
+  border-right:1.4px solid var(--ink-3);border-bottom:1.4px solid var(--ink-3);
+  transform:translateY(-70%) rotate(45deg);pointer-events:none;
+}
+.workshop-subjsel select{
+  appearance:none;-webkit-appearance:none;width:100%;cursor:pointer;
+  padding:5px 24px 5px 9px;border:1px solid var(--rule);border-radius:2px;
+  background:#FFFDF8;color:var(--ink);font:400 12px var(--sans);letter-spacing:.02em;
+}
+.workshop-subjsel select:hover{border-color:var(--gold)}
+.workshop-subjsel select:focus{outline:none;border-color:var(--seal);box-shadow:0 0 0 2px rgba(164,46,28,.12)}
+
+.workshop-sets{
+  display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;
+  padding:0 0 7px;scrollbar-width:thin;
+}
+
+.workshop-set{
+  flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:4px 9px;border:1px solid var(--rule-soft);border-radius:2px;
+  background:#FFFDF8;cursor:pointer;line-height:1.25;transition:all .2s;
+}
+.workshop-set b{font:400 11.5px var(--sans);color:var(--ink-2);white-space:nowrap}
+.workshop-set small{font:400 9.5px var(--sans);color:var(--ink-3);white-space:nowrap}
+.workshop-set:hover{border-color:var(--gold)}
+.workshop-set[aria-pressed="true"]{border-color:var(--seal);background:#FFFBF3;box-shadow:inset 0 0 0 1px var(--seal)}
+.workshop-set[aria-pressed="true"] b{color:var(--seal)}
+
+.workshop-setview{display:flex;flex-direction:column;gap:8px}
+.workshop-setcard{
+  display:flex;gap:9px;padding:8px;border:1px solid var(--rule-soft);border-radius:2px;
+  background:linear-gradient(180deg,#FFFDF6,#FBF5E7);
+}
+.workshop-setref{
+  position:relative;flex:0 0 68px;width:68px;height:80px;padding:0;
+  border:1px solid var(--rule);border-radius:1px;background:#F7F1E2;
+  overflow:hidden;cursor:zoom-in;
+}
+.workshop-setref img{width:100%;height:100%;object-fit:contain;display:block}
+.workshop-setref span{
+  position:absolute;left:0;right:0;bottom:0;padding:2px 0;
+  font:400 9px var(--sans);letter-spacing:.03em;text-align:center;
+  color:#F3EEDF;background:rgba(22,47,50,.62);
+}
+.workshop-setref:hover{border-color:var(--gold)}
+.workshop-setinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.workshop-setname{margin:0;font:400 12px/1.35 var(--sans);color:var(--ink-2)}
+.workshop-setname b{font:600 13.5px var(--song);color:var(--ink);margin-right:2px}
+.workshop-setname em{display:block;font-style:normal;font-size:10.5px;color:var(--ink-3);letter-spacing:.04em}
+.workshop-sethint{margin:0;font:400 10.5px/1.55 var(--sans);color:var(--ink-3)}
+.workshop-setall{
+  align-self:flex-start;margin-top:3px;appearance:none;cursor:pointer;
+  padding:5px 13px;border:1px solid var(--seal);border-radius:2px;
+  background:var(--seal);color:#FFF6E8;
+  font:400 12px var(--sans);letter-spacing:.1em;
+  transition:background .2s,border-color .2s,transform .1s;
+}
+.workshop-setall:hover{background:#8C2618;border-color:#8C2618}
+.workshop-setall:active{transform:translateY(1px)}
+
+/* —— 按部位挑 —— */
+.workshop-partcount{margin:0 0 7px;font:400 10.5px var(--sans);color:var(--ink-3);letter-spacing:.03em}
+.workshop-motifs-set{max-height:208px}
 
 .workshop-refs{
   display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
@@ -468,6 +557,55 @@ button{font-family:inherit}
   padding:12px 4px;text-align:center;
   font:400 11.5px/1.7 var(--sans);color:var(--ink-3);
 }
+
+/* 旋转与缩放（第3步右栏，选中纹样后出现） */
+.workshop-tf{display:flex;flex-direction:column;gap:8px}
+.workshop-tf-empty{margin:0;font:400 11.5px/1.65 var(--sans);color:var(--ink-3)}
+.workshop-tfhead{
+  display:flex;align-items:center;gap:8px;padding:6px 8px;
+  border:1px solid var(--rule-soft);border-radius:2px;background:#FFFDF8;
+}
+.workshop-tfhead img{
+  width:34px;height:34px;object-fit:contain;flex:none;
+  background:#F7F1E2;border:1px solid var(--rule-soft);border-radius:2px;
+}
+.workshop-tfhead div{min-width:0;display:flex;flex-direction:column}
+.workshop-tfhead b{
+  font:600 12.5px/1.35 var(--sans);color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.workshop-tfhead small{
+  font:400 10px/1.4 var(--sans);color:var(--ink-3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.workshop-tfrot{display:flex;align-items:center;gap:8px}
+.workshop-tfrot label{flex:none;font:400 11.5px var(--sans);color:var(--ink-3)}
+.workshop-tfrot input[type="range"]{
+  -webkit-appearance:none;appearance:none;flex:1;min-width:0;height:3px;
+  border-radius:2px;background:#E2D9C4;outline:none;cursor:pointer;
+}
+.workshop-tfrot input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:15px;height:15px;border-radius:50%;
+  background:#FFFDF6;border:2px solid var(--seal);cursor:grab;
+  box-shadow:0 1px 3px rgba(22,47,50,.2);
+}
+.workshop-tfrot input[type="range"]::-moz-range-thumb{
+  width:13px;height:13px;border-radius:50%;
+  background:#FFFDF6;border:2px solid var(--seal);cursor:grab;
+}
+.workshop-tfrot output{
+  flex:none;min-width:42px;text-align:right;
+  font:600 12px var(--sans);color:var(--seal);font-variant-numeric:tabular-nums;
+}
+.workshop-tfbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.workshop-tfbtns button{
+  padding:5px 1px;background:#FFFDF8;border:1px solid var(--rule-soft);border-radius:2px;
+  cursor:pointer;color:var(--ink-2);font:400 10.5px var(--sans);white-space:nowrap;
+  transition:all .18s;
+}
+.workshop-tfbtns button:hover{border-color:var(--gold);color:var(--ink);background:#FFFCF2}
+.workshop-tfbtns button:active{transform:translateY(1px)}
+.workshop-tfhint{margin:0;font:400 10.5px/1.55 var(--sans);color:var(--ink-3)}
 
 /* 选中纹样的快捷操作 */
 .workshop-quick{
@@ -788,7 +926,7 @@ button{font-family:inherit}
   .workshop-steps ol li + li::before{display:none}
   .workshop-steps ol li:nth-child(n+4) span{display:inline}
   .workshop-bench{
-    grid-template-columns:1fr;
+    grid-template-columns:minmax(0,1fr);
     grid-template-areas:"stage" "left" "right";
     gap:9px;
   }
@@ -799,6 +937,7 @@ button{font-family:inherit}
   /* 窄屏左栏不再外层滚动，但纹样有 133 枚，整列铺开会把页面拉到四五千像素；
      这里保留网格内部滚动，并给一个能看见三行的高度。 */
   .workshop-motifs{grid-template-columns:repeat(4,1fr);max-height:clamp(240px,42vh,460px)}
+  .workshop-motifs-set{max-height:clamp(200px,34vh,400px)}
   .workshop-refs{grid-template-columns:repeat(4,1fr);max-height:none}
   /* 窄屏底栏保持吸底（手机上要随时能点"下一步"），但必须给它实底，
      并在 main 末尾补出与底栏等高的滚动余量——否则滚到最底部时，
