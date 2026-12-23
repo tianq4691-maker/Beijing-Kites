@@ -21,7 +21,21 @@
 #prologue nav a:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:5px}
 #home-root .chapter a.thread{display:block;margin-top:2.3em;border-top:1px solid #b598736e;padding:1em 0;color:inherit;font:18px/1.7 serif;text-decoration:underline;text-underline-offset:6px}
 @media(max-width:760px){#prologue nav{grid-template-columns:1fr 1fr;gap:12px;font-size:14px}#prologue b{font-size:18px}#prologue{scroll-margin-top:90px}}
-</style></head>
+</style><style>
+#home-root #prologue nav{height:auto;min-height:0;align-items:stretch;grid-auto-rows:auto}
+#prologue nav a{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.65}
+@media(max-width:760px){
+#home-root #prologue nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+#home-root #prologue .chapter{padding:32px 0}
+body.longread #prologue,body.longread #home-flat,body.longread #chapters>section{scroll-margin-top:var(--headroom,120px)}
+#home-root .chapter h2{letter-spacing:.04em;line-height:1.4}
+#home-root #prologue p{margin-bottom:20px}
+body.longread #jy-pocket-map{top:76%;width:30px}
+#home-root #prologue nav{padding-right:9px}
+}
+@media(max-width:345px){#home-root #prologue nav{grid-template-columns:1fr}#prologue nav a b{display:inline-block;margin-right:12px;font-size:16px}}
+</style>
+<script>addEventListener('DOMContentLoaded',()=>{const h=document.querySelector('.jy');if(h&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty('--headroom',h.offsetHeight+8+'px')).observe(h)})</script></head>
 <body data-page="home"><style>
 #windwait{position:fixed;z-index:2147483646;pointer-events:none;bottom:13%;left:50%;transform:translateX(-50%);padding:8px 18px;align-items:center;gap:10px;color:#fff7de;background:#1e3034;font:14px serif;letter-spacing:3px;border-radius:32px;opacity:0}
 #windwait:not([hidden]){display:flex;animation:arrive .18s .28s forwards}

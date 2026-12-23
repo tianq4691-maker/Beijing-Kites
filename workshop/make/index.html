@@ -34,7 +34,7 @@ document.addEventListener('click',e=>{
 
 
 <script src="../../shared/route15.js?v=care23"></script>
-<main class="workshop-main"><a class="back" href="../index.html#atlas/shape">返回纸鸢图鉴</a>　<a class="back" href="../../collection/index.html">收卷 · 我的卡册</a>
+<main class="workshop-main"><a class="back" href="#made">看大家的纸鸢</a>　<a class="back" href="../index.html#atlas/shape">返回纸鸢图鉴</a>　<a class="back" href="../../collection/index.html">收卷 · 我的卡册</a>
 
   <nav class="workshop-steps" id="wsSteps" aria-label="创作步骤">
     <ol>
@@ -81,7 +81,7 @@ document.addEventListener('click',e=>{
 </main><section id="made" aria-labelledby="made-title">
 <small>纸鸢手工库</small><h2 id="made-title">已制作的风筝</h2>
 <p>这里收藏了大家在工坊完成并选择公开的纸鸢。点开作品可看大图。</p>
-<div id="works" aria-live="polite"></div>
+<p id="gallery-state" role="status"></p><div id="works" aria-live="polite"></div>
 <button id="moreWorks" hidden>查看更多</button> <button id="refreshWorks">刷新作品</button>　<a href="https://jinghua-kites-4691.tianq4691.chatgpt.site/" target="_blank" rel="noopener">独立展柜与管理</a>
 </section>
 <dialog id="saveKite" aria-labelledby="saveHeading"><h2 id="saveHeading">把它收入纸鸢手工库吗？</h2>
@@ -149,6 +149,24 @@ document.addEventListener('click',e=>{
 <script src="data/refs.js?v=20261223b"></script>
 <script src="js/textures.js?v=20261223b"></script>
 <script src="js/studio.js?v=20261223b"></script>
-<script src="js/gallery.js?v=care23"></script><script src="js/app.js?v=book22"></script>
-</body>
+<script src="js/gallery.js?v=mobile24"></script><script src="js/app.js?v=book22"></script>
+<style>
+#gallery-state{color:#805034;font-size:14px}
+#gallery-state:empty{display:none}
+#made{scroll-margin-top:115px}
+#made #works button{min-width:0;line-height:1.5;white-space:normal}
+@media(max-width:760px){
+body .workshop-main{padding-bottom:14px}
+body .workshop-main>a.back{display:inline-block;font-size:14px;padding:8px 0;white-space:nowrap}
+#made{margin:16px auto 98px;padding:18px 14px;font-size:15px}
+#made h2{font-size:26px;line-height:1.5}
+#works>button:only-child{grid-column:1/-1}#works>button:only-child img{height:min(65vw,300px)}#works{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin:15px 0}
+#made #works button{padding:6px;font-size:14px}
+#works img{height:clamp(112px,36vw,200px);margin-bottom:6px}
+#made a{display:inline-block;padding:10px 0}
+body[data-page="workshop"] #jy-pocket-map{width:28px;top:75%}
+body:has(#made:target) #jy-pocket-map{width:24px}
+#viewMade img{height:48vh}#saveKite,#viewMade{max-height:88vh;max-height:88dvh}
+}
+</style></body>
 </html>
