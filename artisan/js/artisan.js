@@ -143,13 +143,7 @@ function render() {
    (isWork ? section('作品细读','<p>'+({fei:'先看蝶翼的轮廓，再看嵌在翅面里的'+term('vine')+'。黑色的翼缘把云纹、藤叶和一颗颗绿瓜拢在一起，细长的尾突又把视线带回蝶形。',ha:'从红色蝶身沿着'+term('axis')+'向两侧看：淡绿的折线像一道花边，外面接着红色瓣纹和蓝色波纹。再看下翅，黑色翼缘上点着红色水滴，细尾绕到翼外，末端各有一枚绿斑。',kong:'先辨认张开的'+term('wing')+'，把目光移到两翼之间：深蓝底上，一只红狮俯向彩球。左右翼上各有大狮、小狮，靠近翼肩还有侧身的小狮；沿腰间的回纹往下，两条燕尾上各有一只回首的狮子。'})[id]+'</p>'+external(p.museum,'中国美术馆藏品档案')) : story(id,p)) + related(id,p,isWork) +
    '<div class="artisan-person-actions"><a href="lineage.html?family='+id+'#node-'+({fei:1,ha:4,kong:2})[id]+'">展开'+({fei:'师徒传艺',ha:'哈家五代',kong:'孔家三代'})[id]+' →</a>'+back+'</div>';
   get('.artisan-work-image').onclick = () => showImage(id,p);
-  if (!isWork && id === 'fei' && viewedMelon && typeof window.Jingyuan?.collect === 'function') {
-   const button = document.createElement('button');
-   function sync() { button.textContent = saved ? '已收藏' : '收藏人物'; button.disabled = saved; }
-   button.onclick = () => { if (!saved && window.Jingyuan?.collect('fei') === true) { saved = true; sync(); } };
-   sync();
-   get('.artisan-person-actions').append(button);
-  }
+  window.Jingyuan.star(get('.artisan-person-actions'),'artisan',isWork?p.work:p.name,link(route),isWork?'作品':'人物');
   get('#detail h1').focus({preventScroll:true});
   window.scrollTo(0,0);
  } else {
@@ -172,6 +166,8 @@ function render() {
  };
  previousRoute = route;
 }
+window.Jingyuan.star(get('#traditions h2'),'artisan','三支传承',link('traditions'),'传承图谱');
+window.Jingyuan.star(get('#collaboration'),'artisan','费保龄与孔祥泽 · 合作札记',link('collaboration'),'札记');
 get('#close').onclick = () => modal.close();
 window.addEventListener('hashchange', () => {
  render();

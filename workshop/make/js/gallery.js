@@ -1,16 +1,20 @@
 (()=>{
 const api='https://jinghua-kites-4691.tianq4691.chatgpt.site',q=s=>document.querySelector(s),box=q('#saveKite'),grid=q('#works'),view=q('#viewMade'),name=q('#saveKite input'),note=q('#saveKite [role=status]'),more=q('#moreWorks');
-let items=[],limit=12,serial=0;
+let requested=new URLSearchParams(location.search).get("made");let items=[],limit=12,serial=0;
 function render(){
  grid.replaceChildren();more.hidden=items.length<=limit;
  if(!items.length)grid.textContent='还没有作品，等第一只纸鸢入库。';
  for(const k of items.slice(0,limit)){
  const b=document.createElement('button'),i=new Image();i.loading='lazy';i.src=api+'/image/'+k.id;i.alt='';b.append(i,document.createTextNode(k.title));grid.append(b);
- b.onclick=()=>{view.querySelector('img').src=i.src;view.querySelector('h2').textContent=k.title;view.showModal()}
+ b.onclick=()=>openItem(k)
  }}
+function openItem(k){
+ view.querySelector('.jy-star')?.remove();
+ window.Jingyuan.star(view,'workshop','手工库 · '+k.title,'index.html?made='+encodeURIComponent(k.id)+'#made','作品');
+ view.querySelector('img').src=api+'/image/'+k.id;view.querySelector('h2').textContent=k.title;view.showModal()}
 async function refresh(){
  const n=++serial;
- try{const r=await fetch(api+'/list',{signal:AbortSignal.timeout(13000)});if(!r.ok)throw Error();const data=await r.json();if(n!==serial)return;items=data.items;render()}
+ try{const r=await fetch(api+'/list',{signal:AbortSignal.timeout(13000)});if(!r.ok)throw Error();const data=await r.json();if(n!==serial)return;items=data.items;render();if(requested){const target=items.find(x=>x.id===requested);requested=null;if(target)openItem(target);else grid.prepend("该作品已下架。")}}
  catch{if(n===serial){grid.textContent='作品加载失败，请刷新重试。';more.hidden=true}}
 }
 more.onclick=()=>{limit+=12;render()};q('#refreshWorks').onclick=refresh;view.querySelector('button').onclick=()=>view.close();

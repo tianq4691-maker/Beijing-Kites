@@ -236,7 +236,8 @@ function openPanel(html){cancelWalk();panel.innerHTML=html;if(!dlg.open)dlg.show
 function locate(i){cancelWalk();dlg.close();bare=!!data[i][7];$('mode').textContent=bare?'返回沙盘':'只看落点';focusId=i;let a=data[i][7];cx=a?a[0]+62-a[1]*.155:data[i][1];cy=a?a[1]:data[i][2];Z=a?2.65:1.4;hover=i;draw()}
 function show(i){markVisit(i);let [n,x,y,b,loc,t,story]=data[i];
 openPanel('<small>'+groups[b]+'　/　'+cities[era]+'</small><h2>'+n+'</h2><canvas id="home-detail" width="960" height="470"></canvas><div id="home-hint">左右拖动模型旋转　·　双击复位</div><small>'+loc+'</small><p><b>'+t+'</b>　'+story+'</p>'+(i===10?'<div id="home-evt"></div>':'')+refs(data[i][8])+linksFor(i)+'<div class="home-row"><button onclick="HomeKites.locate('+i+')">'+(data[i][7]?'图上定位':'查看示意位置')+'</button><button onclick="HomeKites.list('+b+')">'+(b?groups[b]:'工艺导览')+' ↗</button><button class="home-red" onclick="HomeKites.show('+ids[(ids.indexOf(i)+1)%ids.length]+')">下一站 →</button></div>');
-if(i===10)events(2015);if(!b)panel.querySelectorAll('button')[1].onclick=craft;opened(i);
+window.Jingyuan.star(panel.querySelector('.home-links'),'home',cities[era]+' · '+n,'#map?era='+codes[era]+'&place='+cfg.keys[i],'地点');
+if(i===10)events(2015);if(!b)panel.querySelectorAll('button:not(.jy-star)')[1].onclick=craft;opened(i);
 let cv=$('detail'),angle=-.35,last=null;function render(){g=cv.getContext('2d');g.clearRect(0,0,960,470);model(i,480,i==6?360:294,i==6?3.4:2.88,angle)}
 cv.onpointerdown=e=>{last=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(last!=null){angle+=(e.clientX-last)*.016;last=e.clientX;render()}};cv.onpointerup=cv.onpointercancel=()=>last=null;cv.ondblclick=()=>{angle=-.35;render()};render()}
 function craft(){openPanel('<small>纸上万象　/　工坊手记</small><h2>一只沙燕的诞生</h2>'+['扎骨｜削匀竹条，弯出两翼，扎牢相交处，平放检查两侧弧度。','糊面｜顺着骨架裁出纸样，留出包边，薄施浆糊，轻压贴合。','彩绘｜以燕身为中心安排腹部和双翼的纹样，让左右的色块彼此呼应。','试飞｜系好提线，迎风试放，观察纸鸢有无偏斜，再微调平衡。'].map(s=>'<p>'+s+'</p>').join('')+'<button onclick="HomeKites.show(0)">返回工坊</button>')}
@@ -460,6 +461,7 @@ function flatPage(n,i){
  flatEra=n;
  const list=sets[n],r=db.get(n),j=list.includes(i)?i:[0,0,8,4,10][n],d=r[j];
  flat.innerHTML='<div class="chapter"><small>01　寻城　 /　五期风物</small><h2>京华鸢图</h2><p>北京人在哪儿买风筝，又在哪儿放飞？选一个年代，再点地名，看看当时的街市和城郊。</p><div class="years">'+names.map((v,k)=>'<button aria-pressed="'+(n===k)+'" data-year="'+k+'">'+v+'</button>').join('')+'</div><div class="spread"><div class="mini"><canvas width="840" height="510" aria-label="'+d[0]+'示意模型"></canvas><button class="rotate">旋转街景</button></div><div class="note"><small>'+names[n]+'　·　'+d[4]+'</small><h3>'+d[0]+'</h3><b>'+d[5]+'</b><p>'+d[6]+'</p>'+linksFor(j)+'<details><summary>史料出处与地图说明</summary>'+refs(d[8])+'<p>'+geoNotes[n]+'</p></details></div></div><div class="locations">'+list.map(k=>'<button aria-pressed="'+(j===k)+'" data-place="'+k+'">'+r[k][0]+'</button>').join('')+'</div><a class="openmap" href="#map?era='+codes[n]+'">进入'+names[n]+'漫游地图</a><a class="thread" href="#customs">下一章　从厂甸的沙燕摊，读北京人的春俗</a></div>';
+ window.Jingyuan.star(flat.querySelector('.home-links'),'home',names[n]+' · '+d[0],'#map?era='+codes[n]+'&place='+cfg.keys[j],'地点');
  const cv=flat.querySelector('canvas');let a=-.44,last;
  function paint(){const prev=g,oldSeed=seed;g=cv.getContext('2d');g.clearRect(0,0,840,510);model(j,420,j===6?363:323,2.96,a);g=prev;seed=oldSeed}
  paint();cv.onpointerdown=e=>{last=e.clientX;cv.setPointerCapture(e.pointerId)};
@@ -501,8 +503,8 @@ function display(){
  }else document.title='京华鸢图 · 北京纸鸢';
  if(key==='garden'){
  stage.hidden=false;cover.hidden=true;inMap=true;sizeHome();switchTo(4,true);if(!ready)prepareLife();
- openPanel('<small>当代 · 延伸阅读</small><h2>大观园</h2><p>从大观园里的纸鸢活动出发，循着曹雪芹与风筝的故事，认识今天传习这门手艺的人。</p><a class="home-cta" href="'+window.Jingyuan.link('artisan','kong')+'">走访孔令民 →</a><p>已收入鸢忆拾珍</p>');
- window.Jingyuan.collect('garden');
+ openPanel('<small>当代 · 延伸阅读</small><h2>大观园</h2><p>从大观园里的纸鸢活动出发，循着曹雪芹与风筝的故事，认识今天传习这门手艺的人。</p><a class="home-cta" href="'+window.Jingyuan.link('artisan','kong')+'">走访孔令民 →</a>');
+ window.Jingyuan.star(panel,'home','大观园','#garden','地点');
 }
 changing=false;
 }

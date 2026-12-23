@@ -22,52 +22,122 @@ const cards=[
 ['fly','culture','一线放飞','抬头看燕子，低头看线轴。地面的人一收一放，手心就能感到风的变化。你记得第一次放风筝的地方吗？','ha']];
 const find=id=>cards.find(c=>c[0]===id);
 const addr=id=>['frame','paste','paint'].includes(id)?link('workshop/make',({frame:'shape',paste:'paper',paint:'paint'})[id]):link(find(id)[1],id);
-const key='jingyuan.cards.v1';let kept=new Set();
-function read(){try{kept=new Set(JSON.parse(localStorage.getItem(key)||'[]').filter(find))}catch{}}
-read();
 document.body.insertAdjacentHTML('afterbegin','<header class="jy"><a class="brand" href="'+new URL('index.html',base)+'"><svg viewBox="0 0 52 48" aria-hidden="true"><path fill="currentColor" stroke="none" d="M26 7C19 6 12 17 1 4Q3 22 22 22L10 43 26 31 42 43 30 22Q49 22 51 4C40 17 33 6 26 7Z"/><path stroke="#fff5da" d="M6 11q20 18 40 0M17 35l9-14 9 14"/><circle cx="26" cy="12" r="3" fill="#fff5da"/></svg>北京纸鸢</a><nav>'+['home','culture','artisan','workshop'].map((k,i)=>'<a '+(page===k?'aria-current="page"':'')+' href="'+new URL('index.html#'+({home:'flat',culture:'customs',artisan:'masters',workshop:'craft'})[k],base).href+'"><small>'+['01 寻城','02 读俗','03 访匠','04 制鸢'][i]+'</small>'+names[k]+'</a>').join('')+'</nav><a class="book" href="'+link('collection')+'">'+icon(4)+'鸢忆拾珍 <span id="total"></span></a></header>');
-const count=()=>$('#total').textContent=kept.size+' / 14';count();
-window.addEventListener('pageshow',()=>{read();count()});
-window.Jingyuan={link,collect(id){if(!find(id))return false;read();kept.add(id);count();try{localStorage.setItem(key,JSON.stringify([...kept]));return true}catch{return false}}};
-const main=$('[data-demo]');if(!main)return;
+const key='jingyuan.cards.v1';
+const prefix='jy.shelf.v2.',booksKey=prefix+'books',activeKey=prefix+'active';
+let unavailable=false;
+function read(k,d){try{return JSON.parse(localStorage.getItem(k)??'null')??d}catch{unavailable=true;return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{alert('浏览器未允许保存或空间不足，改动未保存。');return false}}
+const books=()=>read(booksKey,[{id:'default',name:'我的收藏'}]);
+function active(){return books().find(x=>x.id===read(activeKey,'default'))||books()[0]}
+const shelf=()=>prefix+'items.'+active().id;
+const items=()=>read(shelf(),[]);
+const style=document.createElement('style');
+style.textContent=`
+body .jy a.book{color:#ffe1ad!important}
+body button.jy-star,body #personal button,body #personal select,body #personal input{font:15px/1.6 serif;cursor:pointer;padding:7px 13px;border:1px solid #b09771;background:#fff9ec;color:#7f321f;border-radius:4px;margin:4px 5px 4px 0;min-height:38px;letter-spacing:.03em;width:auto;height:auto;position:static}
+body button.jy-star{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;white-space:nowrap}
+body button.jy-star[aria-pressed=true],body #personal button[aria-pressed=true]{color:#fff6df;background:#234b48;border-color:#234b48}
+body button.jy-star:hover,body #personal button:hover{border-color:#923f29;box-shadow:0 1px 4px #43241325}
+#personal{width:min(1120px,90%);margin:54px auto 100px;color:#35261b;font:17px/1.8 serif}
+#personal h1{font:500 clamp(34px,5vw,62px)/1.3 serif;margin:12px 0 20px;letter-spacing:.08em}
+#personal small{color:#883e26;font-size:15px;letter-spacing:.1em}
+#personal p{margin:10px 0 20px}
+#personal .jp-tools{padding:16px 0;border-block:1px solid #cdbfa7;margin:20px 0}
+#personal .jp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:18px;margin:18px 0 30px}
+#personal .jp-card{background:#fffcf5;padding:20px;border-top:3px solid #ad8751;display:flex;flex-direction:column;align-items:start;overflow-wrap:anywhere}
+#personal .jp-card>a{font:600 22px/1.5 serif;color:#204441;padding:12px 0;flex:1;text-decoration:none}
+#personal .jp-card>a:hover{text-decoration:underline}
+#personal .jp-card p{font-size:15px;white-space:pre-wrap}
+#personal .jp-card button{font-size:14px;padding:4px 8px}
+#personal select,#personal input{max-width:100%}#personal summary{cursor:pointer}
+#personal .jp-start a{display:inline-block;color:#863d27;margin-right:20px;padding:8px 0}
+#personal .jp-empty{padding:30px 0;font-size:20px}
+#personal input{cursor:text}
+`;document.head.append(style);
+function entry(k,title,url){
+ const u=new URL(url,location.href);if(u.pathname===base.pathname||u.pathname===base.pathname+'home/index.html')u.pathname=base.pathname+'index.html';if(u.searchParams.has('v'))u.searchParams.delete('v');
+ return {k,title,href:u.pathname+u.search+u.hash}
+}
+const valid=x=>{try{const u=new URL(x.href,base);return u.origin===base.origin&&u.pathname.startsWith(base.pathname)&&Object.hasOwn(names,x.k)}catch{return false}};
+const buttons=new WeakMap();
+function sync(b,list){
+ const x=buttons.get(b);if(!x)return;
+ const on=list.some(t=>t.href===x.href);
+ b.setAttribute('aria-pressed',String(on));const label=(on?'★ 已收藏':'☆ 收藏')+(x.label||'');if(b.textContent!==label)b.textContent=label;
+ b.title=(on?'取消收藏':'收藏')+'「'+x.title+'」 · '+active().name;
+ b.setAttribute('aria-label',b.title)
+}
+function count(){
+ const list=items();$('#total').textContent=list.length+' 件';
+ $('.jy .book').title=active().name+' · '+list.length+' 件';
+ document.querySelectorAll('.jy-star').forEach(b=>sync(b,list))
+}
+function change(x,remove=false){
+ const list=items(),old=list.find(t=>t.href===x.href);
+ if(old&&old.note&&!confirm('取消收藏也会移除你的笔记，确定吗？'))return;
+ if(save(shelf(),old||remove?list.filter(t=>t.href!==x.href):[{...x,time:Date.now()},...list]))refresh()
+}
+function star(el,k,title,url=location.href,label=''){
+ if(!el)return;
+ const b=document.createElement('button'),x={...entry(k,title,url),label};
+ if(!valid(x))return;
+ b.type='button';b.className='jy-star';buttons.set(b,x);
+ b.onclick=e=>{e.preventDefault();e.stopPropagation();change(x)};
+ el.append(b);sync(b,items());return b
+}
+window.Jingyuan={link,star,collect(){return false}};
+let filter='',search='';
+function refresh(){count();if(page==='collection')render()}
 function render(){
-const onCover=page==='home'&&!find(location.hash.slice(1))&&location.hash!=='#map';
-document.body.classList.toggle('cover',onCover);
-let current=find(location.hash.slice(1)), group=cards.filter(c=>c[1]===page);
-if(page==='collection'){
-main.innerHTML='<section class="sheet"><small>北京纸鸢 · 记忆卡册</small><h1>鸢忆拾珍</h1><p>已收集 '+kept.size+' / 14 张。点击卡名回到对应专题，翻阅并收藏记忆。进度保存在当前浏览器。</p><div class="grid">'+cards.map(([id,k,n])=>'<a class="'+(kept.has(id)?'owned':'')+'" href="'+addr(id)+'">'+icon(keys.indexOf(k))+'<b>'+n+'</b><small>'+names[k]+' · '+(kept.has(id)?'已收藏':'去探索')+'</small></a>').join('')+'</div></section>';return}
-if(page==='home'&&!current&&location.hash!=='#map'){
-main.innerHTML='<section class="sky"><div class="copy"><small>北京风筝非遗数字记忆展</small><h1>京华鸢图<i>燕京</i></h1><p>一线牵起，满城春色。</p><a class="action" href="#map">'+icon(0)+'入城寻鸢</a></div></section><section class="doors">'+['纸鸢工坊与图鉴','匠人故事与传承','民俗与城市记忆'].map((t,i)=>'<a href="'+link(keys[i+1])+'">'+icon(i+1)+'<span><b>'+names[keys[i+1]]+'</b><small>'+t+'</small></span></a>').join('')+'</section>';return}
-if(!current||current[1]!==page)current=group[0];
-const [id,k,title,body,next,src]=current;
-main.innerHTML='<section class="sheet"><small>'+['京城地点导览 · 示意图','工坊与作品','传承人档案','岁时与风物'][keys.indexOf(page)]+'</small><h1>'+names[page]+'</h1><div class="layout"><div class="list '+(page==='home'?'map':'')+'">'+group.map(([cid,,n])=>'<a href="#'+cid+'" '+(id===cid?'aria-current="true"':'')+'>'+n+'</a>').join('')+'</div><article><small>记忆卡片 · '+names[k]+'</small><h2>'+title+'</h2><p>'+body+'</p>'+(src?'<p><a target="_blank" rel="noopener" href="'+src+'">查阅原始资料</a></p>':'')+'<button class="action" id="save" aria-live="polite">'+(kept.has(id)?'已收入卡册':'收藏记忆卡')+'</button><hr><a href="'+addr(next)+'">关联阅读 · '+find(next)[2]+'</a></article></div></section>';
-$('#save').onclick=e=>e.currentTarget.textContent=window.Jingyuan.collect(id)?'已收入卡册':'浏览器未允许保存';
+ const main=$('[data-demo]');if(!main)return;
+ main.innerHTML='<section id="personal"><small>北京纸鸢　／　个人收藏册</small><h1>鸢忆拾珍</h1><div id="jp-books"><select aria-label="切换收藏册"></select></div><p id="jp-tip"></p><div class="jp-tools"><div id="jp-filter"></div><input type="search" placeholder="搜索收藏或笔记" aria-label="搜索收藏或笔记"></div><div id="jp-list"></div><div class="jp-start"><small>继续寻鸢</small><br></div></section>';
+ const root=$('#personal'),select=$('#jp-books select'),all=items().filter(valid),profile=active();
+ function add(parent,tag,value){const el=document.createElement(tag);el.textContent=value;parent.append(el);return el}
+ function act(el,name,fn){let b=add(el,'button',name);b.onclick=fn;return b}
+ books().forEach(x=>{const o=add(select,'option',x.name+' · '+read(prefix+'items.'+x.id,[]).length+' 件');o.value=x.id;o.selected=x.id===profile.id});
+ function switchTo(id){if(save(activeKey,id)){filter=search='';refresh()}}
+ select.onchange=()=>switchTo(select.value);
+ function edit(create){
+ const n=prompt(create?'为新收藏册取个名字':'修改收藏册名称',create?'':profile.name)?.trim();if(!n)return;
+ if(n.length>20||books().some(b=>b.name===n&&(create||b.id!==profile.id)))return alert('请使用不重复的名称，最多 20 个字。');
+ const id=create?crypto.randomUUID():profile.id;
+ if(save(booksKey,create?[...books(),{id,name:n}]:books().map(b=>b.id===id?{id,name:n}:b)))switchTo(id)
+ }
+ act($('#jp-books'),'新建收藏册',()=>edit(true));act($('#jp-books'),'改名',()=>edit(false));
+ $('#jp-tip').textContent=unavailable?'当前浏览器未允许读取本机收藏。':'仅保存在此浏览器。共用设备时，请先切换或新建自己的收藏册。各册可相互切换，不设密码。';
+ const input=$('#personal input');input.value=search;input.oninput=()=>{search=input.value;draw()};
+ for(const k of ['','home','culture','artisan','workshop']){
+ const b=act($('#jp-filter'),(names[k]||'全部')+' '+all.filter(x=>!k||x.k===k).length,()=>{filter=k;draw()});b.dataset.kind=k
+ }
+ function draw(){
+ const list=$('#jp-list');list.replaceChildren();
+ document.querySelectorAll('#jp-filter button').forEach(b=>b.setAttribute('aria-pressed',String(filter===b.dataset.kind)));
+ const shown=all.filter(x=>(!filter||x.k===filter)&&(x.title+' '+(x.note||'')).toLowerCase().includes(search.trim().toLowerCase()));
+ if(!shown.length){add(list,'p',all.length?'没有符合条件的收藏。':'还没有收藏。打开下方专题，点「☆ 收藏」留下你喜欢的内容。').className='jp-empty';return}
+ const grid=add(list,'div','');grid.className='jp-cards';
+ for(const x of shown){
+ const card=add(grid,'div','');card.className='jp-card';add(card,'small',names[x.k]+' · '+new Date(x.time).toLocaleDateString('zh-CN'));
+ add(card,'a',x.title).href=x.href;
+ if(x.note)add(card,'p',x.note);
+ const ops=add(card,'div','');
+ act(ops,x.note?'编辑笔记':'写笔记',()=>{const n=prompt('写下你的记忆（最多 300 字）',x.note||'');if(n===null)return;if(n.length>300)return alert('笔记超过 300 字，请缩短后保存。');if(save(shelf(),items().map(t=>t.href===x.href?{...t,note:n.trim()}:t)))refresh()});
+ act(ops,'取消收藏',()=>change(x,true))
+ }
+ }
+ draw();
+ for(const [n,p] of [['互动地图','index.html#map'],['民俗故事','culture/index.html#stories'],['人物传承','artisan/index.html'],['数字图鉴','workshop/index.html#atlas/shape'],['手作工坊','workshop/make/index.html'],['手工库','workshop/make/index.html#made']])add($('.jp-start'),'a',n).href=new URL(p,base);
+ const old=read(key,[]);if(old.length&&profile.id==='default'){
+ const box=add(root,'details','');add(box,'summary','旧版探索记录 · 自选转入');for(const id of old){const c=find(id);if(c)star(box,c[1],c[2],id==='melon'?link('workshop','work/CA-A04'):addr(id),c[2])}
+ }
 }
-// Only intercept the current shared demo pages. Remove a route when its independent module lands.
-const routes=new Map(keys.filter(k=>k==='collection').map(k=>[new URL(link(k)).pathname,k]));
-
-let last='';
-function route(){
- if(last===location.href)return;
- last=location.href;
- page=routes.get(location.pathname)||page;
- document.body.dataset.page=page;
- document.title=names[page]+' · 北京纸鸢数字记忆展';
- document.querySelectorAll('.jy nav a,.jy .book').forEach(a=>{
- if(routes.get(a.pathname)===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
- });
- render()
+function init(){
+ if(page==='culture'&&!$('#reading')){const h=$('main h1')||$('main h2');if(h)h.after(star(h.parentElement,'culture',document.title.split(' · ')[0],location.pathname,'故事'))}
+ if(page==='home')for(const [id,k] of [['customs','culture'],['masters','artisan'],['craft','workshop']]){const h=$('#'+id+' h2');if(h)h.after(star(h.parentElement,k,names[k]+' · 章节',new URL('index.html#'+id,base),'本章'))}
+ refresh()
 }
-document.addEventListener('click',e=>{
- const a=e.target.closest('a[href]');
- if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||a.target||a.hasAttribute('download')||a.origin!==base.origin||!routes.has(a.pathname)||base.protocol==='file:')return;
- e.preventDefault();
- if(a.href!==location.href){const same=a.pathname===location.pathname;history.pushState(null,'',a.href);route();if(!same||!a.hash||a.hash==='#map')window.scrollTo(0,0)}
-});
-route();
-for(const ev of ['popstate','hashchange'])window.addEventListener(ev,route);
-window.addEventListener('pageshow',e=>{if(e.persisted){read();count();last='';route()}});
-window.addEventListener('storage',e=>{if(e.key===key){read();count();render()}});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+addEventListener('pageshow',refresh);addEventListener('storage',e=>{if(!e.key||e.key.startsWith(prefix))refresh()});
 })();
 (()=>{
 const Audio=window.AudioContext||window.webkitAudioContext;

@@ -10,6 +10,8 @@
   img.src=p.src;img.alt=p.title+'局部';
   img.dataset.plate=p.n;
   $('#caption').innerHTML='<span class="artisan-plate-count">图版 0'+(index+1)+' / 03</span>图谱局部 · '+p.title+' · 据《考工志》图版';
+  const holder=$('#plates').parentElement;holder.querySelector('.jy-plate')?.remove();
+  window.Jingyuan.star(holder,'artisan','图谱 · '+p.title,'index.html?plate='+index,'图谱').classList.add('jy-plate');
   $('#inspect').setAttribute('aria-labelledby',thumbs[index].id);
   $('#count').textContent='0'+(index+1)+'  ──  03';
   thumbs.forEach((button,i)=>{button.setAttribute('aria-selected',i===index);button.tabIndex=i===index?0:-1});
@@ -40,7 +42,7 @@
   modal.showModal();modal.scrollTop=0;
  };
  modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
- select(0);
+ select(Number(new URLSearchParams(location.search).get("plate"))||0);
 })();
 
 

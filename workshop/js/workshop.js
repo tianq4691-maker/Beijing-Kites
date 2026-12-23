@@ -115,6 +115,8 @@ function dateLabel(date) {
 }
 
 function refreshMode() {
+  document.querySelector('#atlas-title .jy-star')?.remove();
+  window.Jingyuan.star(document.querySelector('#atlas-title'),'workshop','图鉴 · '+modes[mode].label,'#atlas/'+mode,'分类');
   const current = modes[mode];
   document.querySelectorAll("[data-mode]").forEach(link => {
     if (link.dataset.mode === mode) link.setAttribute("aria-current", "true");
@@ -247,6 +249,7 @@ function drawMotifs(selected) {
     '<a href="#motifs/' + key + '"' + (key===current ? ' aria-current="true"' : '') + '>' +
     escapeHtml(theme.title) + '</a>').join("");
   const theme = motifThemes[current];
+  window.Jingyuan.star(motifNav,'workshop',theme.title,'#motifs/'+current,'主题');
   const examples = theme.studies.map(([id,index]) => {
     const work = works.find(item => item.id===id);
     return [work,work?.readings?.[index]];
@@ -278,6 +281,8 @@ function drawComparison(left, right) {
     comparison.innerHTML = empty("暂未开放对读", "有两条作品记录后即可并排查看。");
     return;
   }
+  document.querySelector('#compare-title .jy-star')?.remove();
+  window.Jingyuan.star(document.querySelector('#compare-title'),'workshop',first.title+' 与 '+second.title,compareHash(first,second),'对读');
   comparison.dataset.left = first.id;
   comparison.dataset.right = second.id;
   comparison.innerHTML = [first, second].map((work, index) => {
@@ -310,6 +315,8 @@ function bar(title) {
 }
 
 function presentDialog() {
+  const title=detail.querySelector('h2');
+  if(title)window.Jingyuan.star(detail.querySelector('.workshop-dialog-bar'),'workshop',title.textContent.trim(),location.href,'');
   if (!dialog.open) dialog.showModal();
   else detail.querySelector("[autofocus]").focus();
   dialog.scrollTop = 0;
@@ -528,7 +535,7 @@ function route(scroll) {
   const legacyWork = raw && works.find(work => work.id === param(raw));
   if (ready && (raw === "work" || legacyWork)) {
     const work = legacyWork || works.find(item => item.id === param(value));
-    if (work) {showWork(work,second);if(work.id==="CA-A04")window.Jingyuan.collect("melon");}
+    if (work) {showWork(work,second);}
     else {
       detail.innerHTML = bar("数字纸鸢图鉴") +
         '<section class="workshop-artisan"><h2 id="workshop-detail-title">展品暂不可见</h2>' +

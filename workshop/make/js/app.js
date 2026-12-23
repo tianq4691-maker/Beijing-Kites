@@ -129,10 +129,21 @@
         studio.setShape(SHAPES[0].key, true);
         state.shape = SHAPES[0].key;
       }
-      studio.setSize();
-      renderAll();
+      const query=new URLSearchParams(location.search);
+      const piece=MOTIF_BY_ID[query.get('piece')],set=SET_BY_ID[query.get('pattern')]||SET_BY_ID[piece?.seriesId];
+      if(set&&state.step===3){state.setId=set.id;state.subject=set.subject;state.shape=set.formKey;studio.setShape(state.shape,true)}
+      studio.setSize();renderAll();
+      if(set&&piece&&state.step===3)addMotif(piece.id);
     });
 
+    new MutationObserver(()=>{
+      const set=els.left.querySelector('[data-setall]');
+      if(set&&!els.left.querySelector('.jy-set')){
+        const d=SET_BY_ID[set.dataset.setall];
+        const b=window.Jingyuan.star(set.parentElement,'workshop',d.name+' · '+d.form,'index.html?pattern='+d.id+'#paint','画样');
+        b.classList.add('jy-set');set.after(b)
+      }
+    }).observe(els.left,{subtree:true,childList:true});
     bindChrome();
     window.addEventListener('hashchange', onHash);
     onHash();
@@ -400,6 +411,11 @@
       html += donePanel();
     }
     els.right.innerHTML = html;
+    const step=['shape','paper','paint','name','done'][state.step-1];
+    const item=state.step===3&&(selectedMotif()||studio.motifs.at(-1));
+    const piece=item&&MOTIF_BY_ID[item.id];
+    if(piece)window.Jingyuan.star(els.right.querySelector('#wsTransformSec')||els.right,'workshop',piece.series+' · '+piece.name+' '+piece.id,'index.html?piece='+piece.id+'#paint','纹样');
+    window.Jingyuan.star(els.right,'workshop','工坊 · '+['择形制','糊纸面','绘燕纹','题名寄意','成鸢放飞'][state.step-1],'index.html#'+step,'步骤');
     bindRight();
     paintSwatches();
     applyJingyuanLinks(els.right);

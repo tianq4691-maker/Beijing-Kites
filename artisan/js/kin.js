@@ -32,9 +32,7 @@ function draw(){
  $('#leaf button').onclick=()=>{viewed=true;$('#large').innerHTML=figure+(url?'<a target="_blank" rel="noopener" href="'+url+'">查看原始出处 ↗</a>':'');dialog.showModal();sync()};
  sync();
 }
-const collect=document.createElement('button');collect.className='artisan-save';$('.artisan-kin').append(collect);
-function sync(){collect.hidden=!viewed||typeof window.Jingyuan?.collect!=='function';collect.disabled=saved;collect.textContent=saved?'已收藏':'收藏人物'}
-collect.onclick=()=>{if(viewed&&!saved&&window.Jingyuan?.collect?.(key)===true){saved=true;sync()}};
+function sync(){const el=$('#leaf h2');if(!el.querySelector('.jy-star'))window.Jingyuan.star(el,'artisan',el.textContent+' · '+$('#leaf h3').textContent,location.href,'人物')}
 window.addEventListener('hashchange',draw);draw();
 
 

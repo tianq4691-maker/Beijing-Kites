@@ -51,12 +51,7 @@ function render(){
  if(id){
  const c=content(id);
  article.innerHTML='<div class="culture-label">'+c.tag+'</div><h2 tabindex="-1">'+c.title+'</h2>'+c.html+'<div class="culture-controls"><a class="culture-action" href="'+c.next+'">'+c.action+'</a></div>'+references(c.sources);
- if(['spring','fair','stamp','fly'].includes(id)&&typeof window.Jingyuan?.collect==='function'){
- const btn=document.createElement('button');
- const update=()=>{btn.disabled=saved.has(id);btn.textContent=btn.disabled?'已收藏':'收藏「'+d.cards[id]+'」'};
- btn.onclick=()=>{if(!saved.has(id)&&window.Jingyuan?.collect(id)===true){saved.add(id);update()}};
- update();get('.culture-controls').append(btn);
- }
+ window.Jingyuan.star(get('.culture-controls'),'culture',c.title,url(id),'本篇');
  if(c.next!=='#'){
  const back=document.createElement('a');back.href='#';back.textContent='回专题首屏';get('.culture-controls').append(back);
  }
