@@ -80,14 +80,11 @@ document.addEventListener('click',e=>{
 
 </main><section id="made" aria-labelledby="made-title">
 <small>纸鸢手工库</small><h2 id="made-title">已制作的风筝</h2>
-<p>这里收藏了大家在工坊完成并选择公开的纸鸢。点开作品可看大图。</p>
+<p>这里收藏了大家放飞的纸鸢。点开作品可看大图。</p>
 <p id="gallery-state" role="status"></p><div id="works" aria-live="polite"></div>
 <button id="moreWorks" hidden>查看更多</button> <button id="refreshWorks">刷新作品</button>　<a href="https://jinghua-kites-4691.tianq4691.chatgpt.site/" target="_blank" rel="noopener">独立展柜与管理</a>
 </section>
-<dialog id="saveKite" aria-labelledby="saveHeading"><h2 id="saveHeading">把它收入纸鸢手工库吗？</h2>
-<img alt="成品预览"><label>公开作品名<input maxlength="24" placeholder="未题名"></label>
-<p>确认后，所有访客都能看到图样和作品名。寄语不会公开，作品由管理员维护。</p>
-<p role="status"></p><button id="yesSave">保存并放飞</button> <button id="noSave">不保存，直接放飞</button> <button id="backMake">继续修改</button></dialog>
+
 <dialog id="viewMade"><button>关闭</button><img alt=""><h2></h2></dialog>
 <style>
 #made,#saveKite,#viewMade{color:#34291e;background:#fcf8ef;font:16px/1.7 serif;padding:clamp(18px,3vw,44px);border:1px solid #c7b89d;box-sizing:border-box}
@@ -121,7 +118,7 @@ document.addEventListener('click',e=>{
     </svg>
     <p class="workshop-fly-word" id="wsFlyWord">愿此鸢上达</p>
   </div>
-  <div class="workshop-fly-actions" id="wsFlyActions">
+  <div class="workshop-fly-actions" id="wsFlyActions" style="width:min(96%,520px);flex-wrap:wrap;justify-content:center"><span id="flightStatus" role="status" style="flex-basis:100%;text-align:center;color:#34291e;background:#fff9e8ed;padding:5px"></span><button type="button" class="workshop-btn workshop-btn-ghost" data-fly="gallery">查看展库</button>
     <button type="button" class="workshop-btn workshop-btn-ghost" data-fly="close">收线回坊</button>
     <button type="button" class="workshop-btn workshop-btn-main" data-fly="again">再做一只</button>
   </div>
@@ -149,7 +146,7 @@ document.addEventListener('click',e=>{
 <script src="data/refs.js?v=20261223b"></script>
 <script src="js/textures.js?v=20261223b"></script>
 <script src="js/studio.js?v=20261223b"></script>
-<script src="js/gallery.js?v=mobile24"></script><script src="js/app.js?v=book22"></script>
+<script src="js/gallery.js?v=fly25"></script><script src="js/app.js?v=fly25"></script>
 <style>
 #gallery-state{color:#805034;font-size:14px}
 #gallery-state:empty{display:none}

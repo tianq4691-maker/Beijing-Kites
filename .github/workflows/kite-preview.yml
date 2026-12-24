@@ -4,7 +4,7 @@ on:
   push:
     paths: ['.github/workflows/kite-preview.yml']
   schedule:
-    - cron: '17 * * * *'
+    - cron: '*/10 * * * *'
 permissions:
   contents: write
 jobs:
@@ -30,7 +30,7 @@ jobs:
               assert raw[:4]==b'RIFF' and raw[8:12]==b'WEBP' and len(raw)<=350000
               return dict(id=uid,title=x['title'][:24],src='data:image/webp;base64,'+base64.b64encode(raw).decode())
           with concurrent.futures.ThreadPoolExecutor(4) as pool:
-              items=list(pool.map(public,json.loads(get('/list'))['items'][:36]))
+              items=list(pool.map(public,json.loads(get('/list'))['items']))
           pathlib.Path('workshop/make').mkdir(parents=True,exist_ok=True)
           print('Public works:',len(items))
           pathlib.Path('workshop/make/public-kites.json').write_text(json.dumps(items,ensure_ascii=False))

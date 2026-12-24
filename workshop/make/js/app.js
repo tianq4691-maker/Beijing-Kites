@@ -598,10 +598,9 @@
 
   function donePanel() {
     return '<section class="workshop-sec">' + panelHead('你的纸鸢', '') +
-      '<p class="workshop-formhint-note" style="margin:0 0 12px">卡片已生成。可以下载 PNG 留底，也可以点“完成制作，准备放飞”，' +
-      '让它在屏幕上缓缓升空。</p>' +
+      '<p class="workshop-formhint-note" style="margin:0 0 12px">放飞后，图样和作品名将自动公开展示，寄语仅自己可见。如需私藏，请只下载卡片。</p>' +
       '<div style="display:flex;flex-direction:column;gap:8px">' +
-      '<button type="button" class="workshop-btn workshop-btn-main" id="wsFlyBtn" style="width:100%">完成制作，准备放飞</button>' +
+      '<button type="button" class="workshop-btn workshop-btn-main" id="wsFlyBtn" style="width:100%">放飞并公开展示</button>' +
       '<button type="button" class="workshop-btn workshop-btn-ghost" id="wsDownload" style="width:100%">下载 PNG 卡片</button>' +
       '<button type="button" class="workshop-btn workshop-btn-ghost" id="wsAgain" style="width:100%">重新创作</button>' +
       '</div></section>' +
@@ -650,7 +649,8 @@
       var b = e.target.closest('[data-fly]');
       if (!b) return;
       var act = b.dataset.fly;
-      if (act === 'close') closeFly();
+      if(act==='gallery'){closeFly();document.getElementById('made').scrollIntoView({block:'start'});}
+      else if (act === 'close') closeFly();
       else if (act === 'again') { closeFly(); restart(); }
     });
 
