@@ -23,10 +23,11 @@ function picture(i,k){
 const queue=new Map(),sending=new Set(),prefix='jy.flight.v1.',flight=q('#flightStatus');
 let current='',previous='',lastId='',visible=false;
 try{for(const key of Object.keys(localStorage))if(key.startsWith(prefix)){const row=JSON.parse(localStorage.getItem(key));if(row&&key===prefix+row.id&&/^data:image\/webp;base64,/.test(row.src))queue.set(row.id,row)}}catch{}
+const restored=[{id:'card-yanzi',title:'燕子',src:'recovered/yanzi.webp'}];
 function render(){
  grid.replaceChildren();more.hidden=items.length<=limit;
- if(!items.length&&!queue.size)status.textContent='暂时没有可展示的作品。';
- for(const k of [...Array.from(queue.values()).reverse(),...items.filter(x=>!queue.has(x.id))]){
+ if(!restored.length&&!items.length&&!queue.size)status.textContent='暂时没有可展示的作品。';
+ for(const k of [...Array.from(queue.values()).reverse(),...restored,...items.filter(x=>!queue.has(x.id))]){
  const b=document.createElement('button'),i=new Image();i.loading='lazy';i.decoding='async';picture(i,k);b.append(i,document.createTextNode(k.title+(queue.has(k.id)?' · '+(sending.has(k.id)?'同步中':'仅本机，待同步'):'')));grid.append(b);
  b.onclick=()=>openItem(k)
  }}
@@ -42,7 +43,7 @@ async function refresh(silent=false){
  if(!Array.isArray(data))throw Error();
  if(offline)data=[...items.filter(x=>x.fresh&&!data.some(y=>y.id===x.id)),...data];live=!offline;if(silent&&items.length&&JSON.stringify(items)===JSON.stringify(data))return;items=data;status.textContent=offline?'正在展示最近同步的公开作品，最新投稿可能稍晚显示。':'';
  render();
- if(requested){const target=items.find(x=>x.id===requested);if(target){requested=null;openItem(target)}else if(live){status.textContent='该作品已下架。';requested=null}}
+ if(requested){const target=[...restored,...items].find(x=>x.id===requested);if(target){requested=null;openItem(target)}else if(live){status.textContent='该作品已下架。';requested=null}}
  }
  let pending;
  function fallback(){if(!(silent&&items.length&&items.some(x=>!x.src))&&!pending&&!live&&n===serial)pending=snapshot().then(data=>show(data,true)).catch(()=>{});return pending}
@@ -51,10 +52,12 @@ async function refresh(silent=false){
  const r=await request(api+'/list',9500);if(!r.ok)throw Error();show((await r.json()).items,false)
  }catch{
  await fallback();
- if(n===serial&&status.textContent==='正在更新作品…')status.textContent=items.length?'刷新失败，已保留上次加载的作品。':'暂时无法载入作品，请点下方「刷新作品」。'
+ if(n===serial&&status.textContent==='正在更新作品…')status.textContent=items.length?'刷新失败，已保留上次加载的作品。':'暂时只显示补录作品，请点「刷新作品」获取最新投稿。'
  }finally{clearTimeout(timer);if(n===serial)grid.removeAttribute('aria-busy')}
 }
 more.onclick=()=>{limit+=12;render()};q('#refreshWorks').onclick=()=>{retry();refresh()};view.querySelector('button').onclick=()=>view.close();
+render();
+if(requested===restored[0].id){requested=null;openItem(restored[0])}
 refresh();
 
 function uid(){return crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,x=>{const n=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (x==='x'?n:n&3|8).toString(16)})}
